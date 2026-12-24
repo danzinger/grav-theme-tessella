@@ -1,0 +1,13 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    {% set parts = tessella_parts(page) %}
+    <div class="band is-low">
+        <div class="art">{{ tessella_mosaic(page.title, {cols: 16, rows: 5, large: 8, tones: 6, moves: true, fit: 'xMinYMin slice'}) }}</div>
+        <div class="panel"><h1>{{ parts.title ? parts.title|raw : page.title }}</h1></div>
+    </div>
+    {% if parts.text|trim %}<div class="text is-intro">{{ tessella_text(parts.text) }}</div>{% endif %}
+    {% include 'partials/album.html.twig' with {album: tessella_album(page)} %}
+    {% set below = tessella_below(page) %}
+    {% if below %}{% include 'partials/wall.html.twig' with {posts: below, even: true, layout: 'mosaic'} %}{% endif %}
+{% endblock %}

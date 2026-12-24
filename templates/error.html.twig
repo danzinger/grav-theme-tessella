@@ -1,0 +1,11 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block title %}{{ tessella_t('NOT_FOUND') }} – {{ tessella.name }}{% endblock %}
+
+{% block body %}
+    {% set missing = page.header.http_response_code in [null, 404] %}
+    {% include 'partials/top.html.twig' with {title: missing ? tessella_t('NOT_FOUND')|e : page.title|e, words: uri.path, low: false} %}
+    {% if not missing %}<div class="text">{{ page.content|raw }}</div>{% endif %}
+    {% set posts = tessella_posts(page).posts|slice(0, 4) ?: tessella_below(page) %}
+    {% if posts %}{% include 'partials/wall.html.twig' with {posts: posts, even: true, layout: 'mosaic'} %}{% endif %}
+{% endblock %}

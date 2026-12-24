@@ -1,0 +1,15 @@
+{# A text in which every heading becomes a tile #}
+{% if parts.intro|striptags|trim or '<img' in parts.intro %}
+    <div class="text is-intro">{{ tessella_text(parts.intro) }}</div>
+{% endif %}
+<div class="chapters">
+    {% for item in parts['items'] %}
+        <section class="chapter tone-{{ loop.index % 5 }}">
+            <div class="tile">
+                <h2{{ item.attributes|raw }}>{{ item.title|raw }}</h2>
+                <div class="chapter-art">{{ tessella_mosaic(item.title|striptags, {cols: 6, rows: 3, large: 2, fit: 'xMinYMax slice'}) }}</div>
+            </div>
+            <div class="text">{{ tessella_text(item.html) }}</div>
+        </section>
+    {% endfor %}
+</div>

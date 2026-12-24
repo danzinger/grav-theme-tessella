@@ -1,0 +1,25 @@
+title: Default
+extends@: default
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          type: tab
+          title: Tessella
+          fields:
+            header.tiles:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.TILES
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+          import@:
+            type: partials/tessella
+            context: blueprints://pages

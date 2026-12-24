@@ -1,0 +1,53 @@
+{% set many = tessella.menu|length > 6 %}
+{% set nested = false %}
+{% for entry in tessella.menu if entry.pages %}{% set nested = true %}{% endfor %}
+<header class="header">
+    <a class="brand" href="{{ home_url }}"{% if page.home %} aria-current="page"{% endif %}>
+        {% set logo = config.theme.logo|first %}
+        {% if logo %}
+            <img class="logo" src="{{ url(logo.path) }}" alt="{{ tessella.name }}">
+        {% else %}
+            <span class="mark">{{ tessella_mosaic(tessella.name, {cols: 2, rows: 2, large: 0, tones: 4}) }}</span>
+            <span>{{ tessella.name }}</span>
+        {% endif %}
+    </a>
+    <div class="tools">
+        {% block header_navigation %}
+            {% if tessella.menu and not many %}
+                <nav class="menu" aria-label="{{ tessella_t('MENU') }}">
+                    {% for entry in tessella.menu %}
+                        <a href="{{ entry.url }}"{% if entry.active %} aria-current="{{ entry.url == page.url ? 'page' : 'true' }}"{% endif %}>{{ entry.title }}</a>
+                    {% endfor %}
+                </nav>
+            {% endif %}
+        {% endblock %}
+        {% if config.plugins.langswitcher.enabled %}
+            {% include 'partials/langswitcher.html.twig' ignore missing %}
+        {% endif %}
+        {% if config.plugins.login.enabled and grav.user.username %}
+            {% include 'partials/login-status.html.twig' ignore missing %}
+        {% endif %}
+        <button type="button" class="round scheme" aria-pressed="false" aria-label="{{ tessella_t('SWITCH') }}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3A9 9 0 0 1 12 21Z" fill="currentColor"/></svg></button>
+        {% if tessella.menu %}
+            <button type="button" class="round open-menu{{ many or nested ? ' always' }}" aria-label="{{ tessella_t('MENU') }}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H21M3 17H21" stroke="currentColor" stroke-width="2.5"/></svg></button>
+        {% endif %}
+    </div>
+    {% if tessella.menu %}
+        <dialog class="all-pages" aria-label="{{ tessella_t('MENU') }}">
+            <button type="button" class="round close" aria-label="{{ tessella_t('CLOSE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2.5"/></svg></button>
+            <ul>
+                {% for entry in tessella.menu %}
+                    <li><a href="{{ entry.url }}"{% if entry.active %} aria-current="true"{% endif %}>{{ entry.title }}</a>
+                        {% if entry.pages %}
+                            <ul>
+                                {% for child in entry.pages %}
+                                    <li><a href="{{ child.url }}"{% if child.active %} aria-current="true"{% endif %}>{{ child.title }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </dialog>
+    {% endif %}
+</header>

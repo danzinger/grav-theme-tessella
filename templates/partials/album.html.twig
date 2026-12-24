@@ -1,0 +1,16 @@
+<div class="album">
+    {% for tile in album %}
+        {% set class = 'is-' ~ tile.size ~ (tile.end ? ' at-end') %}
+        {% if tile.image %}
+            <a class="{{ class }}" href="{{ tile.url }}" data-caption="{{ tile.caption }}"{% if not tile.caption %} aria-label="{{ tile.name }}"{% endif %}>{{ tessella_picture(tile.image, tile.size == 'small' ? '(min-width: 900px) 25vw, 50vw' : (tile.size == 'big' ? '(min-width: 900px) 50vw, 100vw' : '100vw'), loop.first) }}</a>
+        {% else %}
+            <div class="{{ class }}">{{ tessella_mosaic(tile.words, {cols: 2, rows: 2, large: 0}) }}</div>
+        {% endif %}
+    {% endfor %}
+</div>
+<dialog class="viewer" aria-label="{{ page.title }}">
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <button type="button" class="round before" aria-label="{{ tessella_t('BEFORE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+    <button type="button" class="round after" aria-label="{{ tessella_t('AFTER') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+    <button type="button" class="round close" aria-label="{{ tessella_t('CLOSE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2.5"/></svg></button>
+</dialog>

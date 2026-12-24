@@ -1,0 +1,15 @@
+title: Hero
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          fields:
+            header.tiles:
+              unset@: true
+            header.look:
+              unset@: true

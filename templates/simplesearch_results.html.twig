@@ -1,0 +1,13 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    <div class="band is-low">
+        <div class="art">{{ tessella_mosaic(query ?: tessella_t('SEARCH'), {cols: 16, rows: 5, large: 8, tones: 6, moves: true, fit: 'xMinYMin slice'}) }}</div>
+        <div class="panel"><h1>{{ query ?: tessella_t('SEARCH') }}</h1>{% include 'partials/simplesearch_searchbox.html.twig' %}</div>
+    </div>
+    {% if search_results|length %}
+        {% include 'partials/wall.html.twig' with {posts: search_results, even: true} %}
+    {% elseif query %}
+        <div class="text"><p>{{ tessella_t('NOTHING') }}</p></div>
+    {% endif %}
+{% endblock %}

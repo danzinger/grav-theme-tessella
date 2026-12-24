@@ -1,0 +1,27 @@
+{# Pages as tiles. The first one is big, unless "even" is set. #}
+{% set layout = layout ?: config.theme.layout|default('mosaic') %}
+{% set level = level|default(2) %}
+<div class="wall is-{{ layout }}{{ even ? ' is-even' }}">
+    {% for post in posts %}
+        {% set photo = tessella_cover(post, true) %}
+        {% set big = loop.first and not even %}
+        {% set wide = layout == 'mosaic' and loop.last and (even ? loop.index is odd : loop.index is even) %}
+        <article class="post tone-{{ tessella_tone(post) }}">
+            <a class="cover" href="{{ post.url }}" tabindex="-1" aria-hidden="true" style="view-transition-name: cover-{{ post.id|md5|slice(0, 10) }}">
+                {%- if photo %}{{ tessella_picture(photo, big or wide ? '(min-width: 600px) 50vw, 100vw' : '(min-width: 1100px) 25vw, (min-width: 600px) 50vw, 100vw', big and first, '') }}
+                {%- else %}{{ tessella_mosaic(post.title, {cols: wide ? 6 : 4, rows: wide ? 3 : 4}) }}{% endif -%}
+            </a>
+            <div class="tile">
+                <h{{ level }}><a href="{{ post.url }}">{{ post.title }}</a></h{{ level }}>
+                {% if big or layout != 'mosaic' %}<p class="excerpt">{{ tessella_excerpt(post) }}</p>{% endif %}
+                {% if post.template == 'item' %}
+                    <div class="meta">
+                        {% set topic = post.taxonomy.category|first %}
+                        {% if topic %}<a href="{{ tessella_topic_url(topic, post) }}">{{ topic }}</a>{% endif %}
+                        <time datetime="{{ post.date|date('Y-m-d') }}">{{ tessella_date(post) }}</time>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</div>

@@ -1,0 +1,20 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    {% set parts = tessella_parts(page) %}
+    {% set list = tessella_posts(page) %}
+    {% if list.topic %}
+        {% include 'partials/top.html.twig' with {title: list.topic|e, low: true} %}
+    {% else %}
+        {% include 'partials/top.html.twig' with {
+            title: parts.title ?: (page.home ? tessella.name : page.title)|e, words: page.home ? tessella.name : page.title,
+            text: parts.text, low: not page.home or list.current > 1
+        } %}
+    {% endif %}
+    {% if list.posts %}
+        {% include 'partials/wall.html.twig' with {posts: list.posts, first: not page.home} %}
+        {% include 'partials/pages.html.twig' %}
+    {% else %}
+        <div class="text"><p>{{ tessella_t('EMPTY') }}</p></div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% if content|trim %}<div class="text is-intro">{{ tessella_text(content) }}</div>{% endif %}
+<div class="squares">
+    {% for feature in page.header.features %}
+        <div class="tile tone-{{ loop.index % 5 }}">
+            {% if feature.header %}<h3>{% if feature.url %}<a href="{{ url(feature.url) ?: feature.url }}">{{ feature.header }}</a>{% else %}{{ feature.header }}{% endif %}</h3>{% endif %}
+            {% if feature.text %}<p>{{ feature.text }}</p>{% endif %}
+        </div>
+    {% endfor %}
+</div>

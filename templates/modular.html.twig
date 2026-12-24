@@ -1,0 +1,7 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    {% for module in page.collection() %}
+        <div class="module" id="{{ module.menu|hyphenize }}">{{ module.content|raw }}</div>
+    {% endfor %}
+{% endblock %}

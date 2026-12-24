@@ -1,0 +1,33 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    {% set parts = tessella_parts(page) %}
+    {% set photo = tessella_cover(page) %}
+    <article>
+        <header class="top tone-{{ tessella_tone(page) }}">
+            <div class="cover" style="view-transition-name: cover-{{ page.id|md5|slice(0, 10) }}">
+                {%- if photo %}{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw', true) }}{% else %}{{ tessella_mosaic(page.title) }}{% endif -%}
+            </div>
+            <div class="tile">
+                <h1>{{ parts.title ? parts.title|raw : page.title }}</h1>
+                <div class="meta">
+                    {% for topic in page.taxonomy.category %}<a href="{{ tessella_topic_url(topic, page) }}">{{ topic }}</a>{% endfor %}
+                    <span>{{ tessella_minutes(page) }}</span>
+                    <time datetime="{{ page.date|date('Y-m-d') }}">{{ tessella_date(page) }}</time>
+                </div>
+            </div>
+        </header>
+        <div class="text is-post">{% block content %}{{ tessella_text(parts.text) }}{% endblock %}</div>
+        {% if page.taxonomy.tag %}
+            <p class="text tags">{% for tag in page.taxonomy.tag %}<a href="{{ tessella_topic_url(tag, page, 'tag') }}">{{ tag }}</a> {% endfor %}</p>
+        {% endif %}
+        {% if config.plugins.comments.enabled %}
+            <div class="text">{% include 'partials/comments.html.twig' ignore missing %}</div>
+        {% endif %}
+    </article>
+    {% set below = tessella_below(page) %}
+    {% if below %}
+        <h2 class="hidden">{{ tessella_t('MORE') }}</h2>
+        {% include 'partials/wall.html.twig' with {posts: below, even: true, level: 3, layout: 'mosaic'} %}
+    {% endif %}
+{% endblock %}

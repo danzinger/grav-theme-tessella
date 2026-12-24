@@ -1,0 +1,35 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    {% set parts = tessella_parts(page) %}
+    {% set list = page.home ? tessella_posts(page) : {} %}
+    {% set only_posts = list.topic or list.current > 1 %}
+    {% set tiles = (page.header.tiles is defined and page.header.tiles is not null ? page.header.tiles : page.home) and parts['items']|length > 1 %}
+
+    {# One sentence below the title of the first page stands next to it #}
+    {% set sentence = page.home and not parts.subtitle and not parts['items'] and parts.text|striptags|length < 240 and '<img' not in parts.text ? parts.text : '' %}
+
+    {% if page.home %}
+        {% include 'partials/top.html.twig' with {
+            title: list.topic ? list.topic|e : (parts.title ?: tessella.name|e), text: list.topic ? '' : (parts.subtitle ?: sentence), words: list.topic ?: tessella.name, low: only_posts
+        } %}
+    {% else %}
+        {% include 'partials/top.html.twig' with {title: parts.title ?: page.title|e, text: parts.subtitle, low: true} %}
+    {% endif %}
+
+    {% if not only_posts %}
+        {% if tiles %}
+            {% include 'partials/tiles.html.twig' %}
+        {% elseif parts.text|trim and not sentence %}
+            <div class="text">{{ tessella_text(parts.text) }}</div>
+        {% endif %}
+    {% endif %}
+
+    {% if list.posts %}
+        {% include 'partials/wall.html.twig' with {posts: list.posts} %}
+        {% include 'partials/pages.html.twig' %}
+    {% elseif not only_posts %}
+        {% set below = tessella_below(page) %}
+        {% if below %}{% include 'partials/wall.html.twig' with {posts: below, even: true, layout: 'mosaic'} %}{% endif %}
+    {% endif %}
+{% endblock %}

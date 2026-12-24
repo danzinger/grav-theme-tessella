@@ -1,0 +1,11 @@
+title: Photos
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true

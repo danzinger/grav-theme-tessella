@@ -1,0 +1,22 @@
+{# The top of a page: a photo next to its title, or the title on a mosaic made from its words #}
+{% set photo = tessella_cover(page) %}
+{% if photo and low %}
+    <div class="top tone-{{ tessella_tone(page) }}">
+        <div class="cover" style="view-transition-name: cover-{{ page.id|md5|slice(0, 10) }}">{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw', true) }}</div>
+        <div class="tile">
+            <h1>{{ title|raw }}</h1>
+            {% if text %}<div class="lead">{{ text|raw }}</div>{% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="band{{ low ? ' is-low' }}">
+        <div class="art">
+            {%- if photo %}{{ tessella_picture(photo, '100vw', true) }}
+            {%- else %}{{ tessella_mosaic(words ?: title|striptags, {cols: 16, rows: 5, large: 8, tones: 6, moves: true, fit: 'xMinYMin slice'}) }}{% endif -%}
+        </div>
+        <div class="panel">
+            <h1>{{ title|raw }}</h1>
+            {% if text %}<div class="lead">{{ text|raw }}</div>{% endif %}
+        </div>
+    </div>
+{% endif %}

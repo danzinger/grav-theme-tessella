@@ -1,0 +1,11 @@
+title: Modular
+extends@: modular
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          fields:
+            header.tiles:
+              unset@: true

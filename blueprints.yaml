@@ -1,0 +1,126 @@
+name: Tessella
+slug: tessella
+type: theme
+version: 1.0.0
+description: A blog and photo theme that draws a mosaic from every title. Ten looks, light and dark, right-to-left languages.
+icon: th-large
+author:
+  name: Matthias Danzinger
+  email: matthias.danzinger@gmail.com
+  url: https://matthiasdanzinger.at
+homepage: https://github.com/danzinger/grav-theme-tessella
+demo: https://demo.matthiasdanzinger.at/tessella-grav
+keywords: grav, theme, tessella, blog, journal, photos, photography, gallery, portfolio, mosaic, dark-mode, rtl
+bugs: https://github.com/danzinger/grav-theme-tessella/issues
+readme: https://github.com/danzinger/grav-theme-tessella/blob/master/README.md
+license: MIT
+compatibility:
+  grav: ['1.7', '2.0']
+dependencies:
+  - { name: grav, version: '>=1.7.0' }
+
+form:
+  validation: loose
+  fields:
+    look:
+      type: tessella
+      style: vertical
+      label: THEME_TESSELLA.LOOK
+      default: lisbon
+      data-content@: '\Grav\Theme\Tessella::kit'
+      data-options@: '\Grav\Theme\Tessella::lookNames'
+    seed:
+      type: tessella
+      style: vertical
+      label: THEME_TESSELLA.SHUFFLE
+      default: 0
+      data-content@: '\Grav\Theme\Tessella::kit'
+    layout:
+      type: select
+      label: THEME_TESSELLA.SHOW
+      default: mosaic
+      size: medium
+      options:
+        mosaic: THEME_TESSELLA.MOSAIC
+        cards: THEME_TESSELLA.CARDS
+        list: THEME_TESSELLA.LIST
+    scheme:
+      type: select
+      label: THEME_TESSELLA.SCHEME
+      default: look
+      size: medium
+      options:
+        look: THEME_TESSELLA.SCHEME_LOOK
+        auto: THEME_TESSELLA.SCHEME_AUTO
+
+    logos:
+      type: section
+      title: THEME_TESSELLA.LOGO
+      underline: true
+      fields:
+        logo:
+          type: file
+          label: THEME_TESSELLA.LOGO
+          destination: 'user://images/tessella'
+          multiple: false
+          accept:
+            - image/*
+        favicon:
+          type: file
+          label: Favicon
+          destination: 'user://images/tessella'
+          multiple: false
+          accept:
+            - image/png
+            - image/svg+xml
+            - .ico
+
+    own_colors:
+      type: section
+      title: THEME_TESSELLA.COLORS
+      underline: true
+      fields:
+        colors.base:
+          type: colorpicker
+          toggleable: true
+          label: THEME_TESSELLA.COLOR_BASE
+        colors.contrast:
+          type: colorpicker
+          toggleable: true
+          label: THEME_TESSELLA.COLOR_TEXT
+        colors.1:
+          type: colorpicker
+          toggleable: true
+          label: '1'
+        colors.2:
+          type: colorpicker
+          toggleable: true
+          label: '2'
+        colors.3:
+          type: colorpicker
+          toggleable: true
+          label: '3'
+        colors.4:
+          type: colorpicker
+          toggleable: true
+          label: '4'
+
+    foot:
+      type: section
+      title: THEME_TESSELLA.FOOTER
+      underline: true
+      fields:
+        footer:
+          type: textarea
+          label: THEME_TESSELLA.FOOTER_TEXT
+          rows: 3
+        credit:
+          type: toggle
+          label: THEME_TESSELLA.CREDIT
+          highlight: 1
+          default: 1
+          options:
+            1: PLUGIN_ADMIN.YES
+            0: PLUGIN_ADMIN.NO
+          validate:
+            type: bool

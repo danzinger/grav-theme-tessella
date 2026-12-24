@@ -1,0 +1,16 @@
+title: Photos
+extends@: default
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          type: tab
+          title: Tessella
+          fields:
+            header.tiles:
+              unset@: true
+          import@:
+            type: partials/tessella
+            context: blueprints://pages

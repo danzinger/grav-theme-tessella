@@ -1,0 +1,25 @@
+title: Blog
+extends@: default
+child_type: item
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          type: tab
+          title: Tessella
+          fields:
+            header.tiles:
+              unset@: true
+            header.content.limit:
+              type: number
+              toggleable: true
+              label: THEME_TESSELLA.LIMIT
+              default: 9
+              validate:
+                type: int
+                min: 1
+          import@:
+            type: partials/tessella
+            context: blueprints://pages

@@ -1,0 +1,5 @@
+{% if list.links %}
+    <nav class="pager">
+        {% for number, link in list.links %}<a href="{{ link }}"{% if number == list.current %} aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}
+    </nav>
+{% endif %}

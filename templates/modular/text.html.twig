@@ -1,0 +1,9 @@
+{% set photo = tessella_cover(page) %}
+{% if photo %}
+    <div class="beside{{ page.header.image_align == 'left' ? ' is-left' }}">
+        <div class="text">{{ tessella_text(content) }}</div>
+        <div class="cover">{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw') }}</div>
+    </div>
+{% else %}
+    <div class="text">{{ tessella_text(content) }}</div>
+{% endif %}

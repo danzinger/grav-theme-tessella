@@ -1,0 +1,24 @@
+{% extends "forms/field.html.twig" %}
+
+{# The picker of the new admin (admin-next/fields/tessella.js), here with a hidden input that the form can send #}
+{% block input %}
+    {% set id = 'tessella-' ~ field.name|hyphenize %}
+    <input type="hidden" id="{{ id }}" name="{{ (scope ~ field.name)|fieldName }}" value="{{ value|e('html_attr') }}">
+    <script>
+        window.__GRAV_FIELD_TAG = 'tessella-field';
+    </script>
+    <script type="module" src="{{ url('themes://tessella/admin-next/fields/tessella.js') }}"></script>
+    <script>
+        customElements.whenDefined('tessella-field').then(function () {
+            var input = document.getElementById({{ id|json_encode|raw }});
+            var picker = document.createElement('tessella-field');
+            picker.field = {{ {name: field.name, label: field.label|t, content: field.content, options: field.options}|json_encode(constant('JSON_HEX_TAG'))|raw }};
+            picker.value = input.value;
+            picker.addEventListener('change', function (event) {
+                input.value = event.detail;
+                input.dispatchEvent(new Event('change', {bubbles: true}));
+            });
+            input.after(picker);
+        });
+    </script>
+{% endblock %}

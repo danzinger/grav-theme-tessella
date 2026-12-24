@@ -1,0 +1,2 @@
+{% set parts = tessella_parts(page) %}
+{% include 'partials/top.html.twig' with {title: parts.title ?: page.title|e, text: parts.subtitle ~ parts.text, low: false} %}

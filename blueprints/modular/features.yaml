@@ -1,0 +1,28 @@
+title: Features
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true
+        features:
+          type: tab
+          title: THEME_TESSELLA.TILES_TAB
+          fields:
+            header.features:
+              type: list
+              label: THEME_TESSELLA.TILES_TAB
+              fields:
+                .header:
+                  type: text
+                  label: PLUGIN_ADMIN.TITLE
+                .text:
+                  type: textarea
+                  label: PLUGIN_ADMIN.CONTENT
+                .url:
+                  type: text
+                  label: Link

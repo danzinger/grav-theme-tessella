@@ -1,0 +1,28 @@
+form:
+  fields:
+    header.hero_image:
+      type: filepicker
+      label: THEME_TESSELLA.PHOTO
+      help: THEME_TESSELLA.PHOTO_HELP
+      preview_images: true
+      accept:
+        - .jpg
+        - .jpeg
+        - .png
+        - .webp
+        - .avif
+    header.look:
+      type: select
+      toggleable: true
+      label: THEME_TESSELLA.LOOK_PAGE
+      options:
+        lisbon: Lisbon
+        marrakesh: Marrakesh
+        vienna: Vienna
+        kyoto: Kyoto
+        palermo: Palermo
+        oaxaca: Oaxaca
+        copenhagen: Copenhagen
+        miami: Miami
+        reykjavik: Reykjavik
+        zurich: Zurich
