@@ -1,6 +1,7 @@
 <?php
 namespace Grav\Theme;
 
+use Grav\Common\Data\Data;
 use Grav\Common\Grav;
 use Grav\Common\Language\LanguageCodes;
 use Grav\Common\Page\Interfaces\PageInterface;
@@ -9,6 +10,7 @@ use Grav\Common\Theme;
 use Grav\Common\Utils;
 use Grav\Theme\Tessella\Mosaic;
 use Grav\Theme\Tessella\Palette;
+use RocketTheme\Toolbox\Event\Event;
 
 require_once __DIR__ . '/classes/Mosaic.php';
 require_once __DIR__ . '/classes/Palette.php';
@@ -26,8 +28,56 @@ class Tessella extends Theme
         return [
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onAdminTwigTemplatePaths' => ['onAdminTwigTemplatePaths', 0],
-            'onAdminCreatePageFrontmatter' => ['onAdminCreatePageFrontmatter', 0]
+            'onAdminCreatePageFrontmatter' => ['onAdminCreatePageFrontmatter', 0],
+            'onAdminSave' => ['onAdminSave', 0]
         ];
+    }
+
+    /** Non-destructively copy bundled example pages when the Admin toggle is enabled. */
+    public function onAdminSave(Event $event)
+    {
+        $object = $event['object'];
+        $file = $object instanceof Data ? $object->file() : null;
+        if (!$file || substr(str_replace('\\', '/', $file->filename()), -20) !== '/themes/tessella.yaml') {
+            return;
+        }
+        if (!$object->get('add_demo')) {
+            return;
+        }
+        $object->set('add_demo', 0);
+        $source = __DIR__ . '/_demo/pages';
+        $target = $this->grav['locator']->findResource('page://', true, true);
+        if (!is_dir($source) || !$target) {
+            return;
+        }
+        foreach (scandir($source) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $from = $source . '/' . $entry;
+            $to = rtrim($target, '/\\') . '/' . $entry;
+            if (is_dir($from) && !file_exists($to)) {
+                $this->copyDir($from, $to);
+            }
+        }
+        $this->grav['cache']->clearCache('all');
+    }
+
+    private function copyDir(string $from, string $to): void
+    {
+        @mkdir($to, 0755, true);
+        foreach (scandir($from) ?: [] as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $src = $from . '/' . $item;
+            $dst = $to . '/' . $item;
+            if (is_dir($src)) {
+                $this->copyDir($src, $dst);
+            } else {
+                @copy($src, $dst);
+            }
+        }
     }
 
     /** The picture picker for looks and tiles in the admin of Grav 1.7. Grav 2 finds it in admin-next/fields. */
@@ -54,7 +104,7 @@ class Tessella extends Theme
         $twig = $this->grav['twig']->twig();
         $html = ['is_safe' => ['html']];
         $functions = [
-            'mosaic' => $html, 'picture' => $html, 'text' => $html, 'head_css' => $html, 'icon' => [], 't' => [],
+            'mosaic' => $html, 'picture' => $html, 'text' => $html, 'head_css' => $html, 'chrome' => [], 'icon' => [], 't' => [],
             'lang' => [], 'site' => [], 'posts' => [], 'below' => [], 'parts' => [], 'album' => [],
             'cover' => [], 'tone' => [], 'date' => [], 'minutes' => [], 'excerpt' => [], 'topic_url' => []
         ];
@@ -97,6 +147,18 @@ class Tessella extends Theme
         }
 
         return $look;
+    }
+
+    /** Base and alternate surface hex colors for mobile browser chrome */
+    public function chrome(): array
+    {
+        $look = $this->look();
+        $other = Palette::other($look['colors']);
+        return [
+            'own' => $look['colors']['base'],
+            'other' => $other['base'],
+            'scheme' => Palette::isLight($look['colors']) ? 'light' : 'dark'
+        ];
     }
 
     public function headCss(): string
@@ -216,8 +278,11 @@ class Tessella extends Theme
     {
         $pages = [];
         foreach ($page->children()->visible() as $child) {
-            if ($child->published() && $child->routable() && $child->template() !== 'item') {
-                $pages[] = ['title' => $child->menu(), 'url' => $child->url(), 'active' => $child->active() || $child->activeChild()];
+            if ($child->published() && $child->template() !== 'item') {
+                $sub = $this->entry($child);
+                if ($sub) {
+                    $pages[] = $sub;
+                }
             }
         }
         // A folder without a page of its own leads to the first page in it

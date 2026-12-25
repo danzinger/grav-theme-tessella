@@ -1,7 +1,7 @@
 name: Tessella
 slug: tessella
 type: theme
-version: 1.0.0
+version: 1.1.0
 description: A blog and photo theme that draws a mosaic from every title. Ten looks, light and dark, right-to-left languages.
 icon: th-large
 author:
@@ -52,6 +52,33 @@ form:
       options:
         look: THEME_TESSELLA.SCHEME_LOOK
         auto: THEME_TESSELLA.SCHEME_AUTO
+    hero_style:
+      type: select
+      label: Header style
+      default: mosaic
+      size: medium
+      options:
+        mosaic: Mosaic band
+        clean: Clean typography
+    header_style:
+      type: select
+      label: Navigation bar
+      default: bar
+      size: medium
+      options:
+        bar: Links at the top
+        minimal: Menu button only
+    add_demo:
+      type: toggle
+      label: Add example content
+      help: Copies sample pages and photos into user/pages without overwriting existing folders, then resets to No.
+      highlight: 1
+      default: 0
+      options:
+        1: PLUGIN_ADMIN.YES
+        0: PLUGIN_ADMIN.NO
+      validate:
+        type: bool
 
     logos:
       type: section

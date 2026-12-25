@@ -1,6 +1,19 @@
-{% set many = tessella.menu|length > 6 %}
+{% set minimal = config.theme.header_style|default('bar') == 'minimal' %}
+{% set many = minimal or tessella.menu|length > 6 %}
 {% set nested = false %}
 {% for entry in tessella.menu if entry.pages %}{% set nested = true %}{% endfor %}
+{% macro nav_tree(items, page_url) %}
+    {% import _self as self %}
+    <ul>
+        {% for entry in items %}
+            <li>
+                <a href="{{ entry.url }}"{% if entry.active %} aria-current="{{ entry.url == page_url ? 'page' : 'true' }}"{% endif %}>{{ entry.title }}</a>
+                {% if entry.pages %}{{ self.nav_tree(entry.pages, page_url) }}{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+{% import _self as nav %}
 <header class="header">
     <a class="brand" href="{{ home_url }}"{% if page.home %} aria-current="page"{% endif %}>
         {% set logo = config.theme.logo|first %}
@@ -35,19 +48,7 @@
     {% if tessella.menu %}
         <dialog class="all-pages" aria-label="{{ tessella_t('MENU') }}">
             <button type="button" class="round close" aria-label="{{ tessella_t('CLOSE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2.5"/></svg></button>
-            <ul>
-                {% for entry in tessella.menu %}
-                    <li><a href="{{ entry.url }}"{% if entry.active %} aria-current="true"{% endif %}>{{ entry.title }}</a>
-                        {% if entry.pages %}
-                            <ul>
-                                {% for child in entry.pages %}
-                                    <li><a href="{{ child.url }}"{% if child.active %} aria-current="true"{% endif %}>{{ child.title }}</a></li>
-                                {% endfor %}
-                            </ul>
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
+            {{ nav.nav_tree(tessella.menu, page.url) }}
         </dialog>
     {% endif %}
 </header>

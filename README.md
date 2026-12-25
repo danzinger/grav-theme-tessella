@@ -6,9 +6,17 @@ Tessella is a Grav theme for blogs, journals and photos. Every title draws its o
 
 ## Installation
 
-`bin/gpm install tessella`, or *Themes → Add* in the admin. Grav 1.7 and 2.
+### GPM Installation (Preferred)
+
+```bash
+bin/gpm install tessella
+```
 
 `bin/gpm` offers to install the demo pages as well.
+
+### Manual Installation
+
+Download the latest release ZIP, extract it to `user/themes/tessella`, and set `theme: tessella` in `user/config/system.yaml`. From Grav Admin, toggle **Add example content** under *Themes → Tessella* to load the sample pages without overwriting existing folders.
 
 ## Pages
 

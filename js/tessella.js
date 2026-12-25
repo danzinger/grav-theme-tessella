@@ -16,10 +16,22 @@
 		root.dataset.auto = getComputedStyle(root).colorScheme === first ? '' : 'other';
 		delete root.dataset.scheme;
 	}
-	const show = () => buttons.forEach((button) => {
-		button.hidden = false;
-		button.setAttribute('aria-pressed', String(swapped()));
-	});
+	const syncChrome = () => {
+		const meta = document.querySelector('meta[name="theme-color"]');
+		const cs = document.querySelector('meta[name="color-scheme"]');
+		const info = window.tessellaChrome;
+		if (!info) return;
+		const isOther = swapped();
+		if (meta) meta.content = isOther ? info.other : info.own;
+		if (cs) cs.content = isOther ? (info.scheme === 'light' ? 'dark' : 'light') : info.scheme;
+	};
+	const show = () => {
+		buttons.forEach((button) => {
+			button.hidden = false;
+			button.setAttribute('aria-pressed', String(swapped()));
+		});
+		syncChrome();
+	};
 	const change = () => {
 		root.dataset.scheme = swapped() ? 'own' : 'other';
 		try {
