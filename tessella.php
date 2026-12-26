@@ -149,6 +149,29 @@ class Tessella extends Theme
         return $look;
     }
 
+    /** Effective appearance mode for this page: look, other, or auto. */
+    private function scheme(): string
+    {
+        $page = $this->grav['page'] ?? null;
+        $own = $page instanceof PageInterface ? (string)($page->header()->scheme ?? '') : '';
+        $mode = in_array($own, ['look', 'other', 'auto'], true) ? $own : (string)$this->config->get('theme.scheme', 'look');
+
+        return in_array($mode, ['look', 'other', 'auto'], true) ? $mode : 'look';
+    }
+
+    /** Nearest ancestor (or current page) configured as an independent mini-site. */
+    private function miniSite(): ?PageInterface
+    {
+        $page = $this->grav['page'] ?? null;
+        for ($p = $page; $p instanceof PageInterface && !$p->root(); $p = $p->parent()) {
+            if (!empty($p->header()->mini_site)) {
+                return $p;
+            }
+        }
+
+        return null;
+    }
+
     /** Base and alternate surface hex colors for mobile browser chrome */
     public function chrome(): array
     {
@@ -157,20 +180,31 @@ class Tessella extends Theme
         return [
             'own' => $look['colors']['base'],
             'other' => $other['base'],
-            'scheme' => Palette::isLight($look['colors']) ? 'light' : 'dark'
+            'scheme' => Palette::isLight($look['colors']) ? 'light' : 'dark',
+            'mode' => $this->scheme()
         ];
     }
 
     public function headCss(): string
     {
         $look = $this->look();
+        $own = Palette::css($look['colors']);
         $other = Palette::css(Palette::other($look['colors']));
-        $css = ':root{' . Palette::css($look['colors'])
-            . '--font-heading:' . $look['heading']['font'] . ';--weight:' . $look['heading']['weight']
+        $scheme = $this->scheme();
+        $fonts = '--font-heading:' . $look['heading']['font'] . ';--weight:' . $look['heading']['weight']
             . ';--spacing:' . $look['heading']['spacing'] . ';--line:' . $look['heading']['line']
-            . ';--font-text:' . $look['text'] . ';--radius:' . $look['radius'] . ';}'
+            . ';--font-text:' . $look['text'] . ';--radius:' . $look['radius'] . ';';
+
+        if ($scheme === 'other') {
+            return ':root{' . $other . $fonts . '}'
+                . ':root[data-scheme="own"]{' . $own . '}'
+                . ':root[data-scheme="other"]{' . $other . '}';
+        }
+
+        $css = ':root{' . $own . $fonts . '}'
+            . ':root[data-scheme="own"]{' . $own . '}'
             . ':root[data-scheme="other"]{' . $other . '}';
-        if ($this->config->get('theme.scheme') === 'auto') {
+        if ($scheme === 'auto') {
             $device = Palette::isLight($look['colors']) ? 'dark' : 'light';
             $css .= '@media (prefers-color-scheme:' . $device . '){:root:not([data-scheme="own"]){' . $other . '}}';
         }
@@ -236,6 +270,11 @@ class Tessella extends Theme
 
     private function name(): string
     {
+        $mini = $this->miniSite();
+        if ($mini) {
+            return trim((string)$mini->title()) ?: 'Grav';
+        }
+
         return trim((string)$this->config->get('site.title')) ?: 'Grav';
     }
 
@@ -259,6 +298,39 @@ class Tessella extends Theme
     /** Name, menu and topics */
     public function site(): array
     {
+        $mini = $this->miniSite();
+        if ($mini) {
+            $current = $this->grav['page'] ?? null;
+            $menu = [];
+            if ($mini->template() === 'modular') {
+                foreach ($mini->collection() as $module) {
+                    if ($module->template() === 'modular/hero') {
+                        continue;
+                    }
+                    $label = trim((string)$module->menu());
+                    if ($label === '') {
+                        continue;
+                    }
+                    $anchor = class_exists('\Grav\Common\Inflector')
+                        ? \Grav\Common\Inflector::hyphenize($label)
+                        : strtolower(trim((string)preg_replace('/[^a-zA-Z0-9]+/', '-', $label), '-'));
+                    $base = $current && $current->path() === $mini->path() ? '' : $mini->url();
+                    $menu[] = ['title' => $label, 'url' => $base . '#' . $anchor, 'active' => false, 'pages' => []];
+                }
+            } else {
+                foreach ($mini->children()->visible() as $child) {
+                    if ($child->published() && $child->template() !== 'item') {
+                        $entry = $this->entry($child);
+                        if ($entry) {
+                            $menu[] = $entry;
+                        }
+                    }
+                }
+            }
+
+            return ['name' => $this->name(), 'home' => $mini, 'menu' => $menu, 'topics' => [], 'mini' => true];
+        }
+
         $home = $this->home();
         $menu = [];
         foreach ($this->grav['pages']->root()->children()->visible() as $child) {
@@ -271,7 +343,7 @@ class Tessella extends Theme
             }
         }
 
-        return ['name' => $this->name(), 'home' => $home, 'menu' => $menu, 'topics' => $this->topics()];
+        return ['name' => $this->name(), 'home' => $home, 'menu' => $menu, 'topics' => $this->topics(), 'mini' => false];
     }
 
     private function entry(PageInterface $page)

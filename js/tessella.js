@@ -8,14 +8,15 @@
 
 	// Light and dark
 	const buttons = document.querySelectorAll('button.scheme');
-	const first = getComputedStyle(root).colorScheme;
-	const swapped = () => root.dataset.scheme === 'other' || (root.dataset.scheme !== 'own' && root.dataset.auto === 'other');
-	// With "like the device" the page may already show the other colours
-	if (!root.dataset.scheme) {
-		root.dataset.scheme = 'own';
-		root.dataset.auto = getComputedStyle(root).colorScheme === first ? '' : 'other';
-		delete root.dataset.scheme;
-	}
+	const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+	const swapped = () => {
+		const info = window.tessellaChrome || { scheme: 'light', mode: 'look' };
+		if (root.dataset.scheme === 'other') return true;
+		if (root.dataset.scheme === 'own') return false;
+		if (info.mode === 'other') return true;
+		if (info.mode === 'auto') return darkQuery.matches === (info.scheme === 'light');
+		return false;
+	};
 	const syncChrome = () => {
 		const meta = document.querySelector('meta[name="theme-color"]');
 		const cs = document.querySelector('meta[name="color-scheme"]');
@@ -33,14 +34,20 @@
 		syncChrome();
 	};
 	const change = () => {
-		root.dataset.scheme = swapped() ? 'own' : 'other';
+		const info = window.tessellaChrome || { scheme: 'light', mode: 'look' };
+		const nextOther = !swapped();
+		const nextState = nextOther ? 'other' : 'own';
+		const defaultOther = info.mode === 'other' || (info.mode === 'auto' && darkQuery.matches === (info.scheme === 'light'));
+		root.dataset.scheme = nextState;
 		try {
-			localStorage.setItem('tessella-scheme', root.dataset.scheme);
+			if (nextOther === defaultOther) localStorage.removeItem('tessella-scheme');
+			else localStorage.setItem('tessella-scheme', nextState);
 		} catch {
 			// Storage is blocked: the choice lasts for this page
 		}
 		show();
 	};
+	darkQuery.addEventListener('change', show);
 	buttons.forEach((button) => button.addEventListener('click', () => {
 		if (document.startViewTransition && !calm.matches) {
 			document.startViewTransition(change);

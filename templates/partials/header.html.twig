@@ -15,7 +15,7 @@
 {% endmacro %}
 {% import _self as nav %}
 <header class="header">
-    <a class="brand" href="{{ home_url }}"{% if page.home %} aria-current="page"{% endif %}>
+    <a class="brand" href="{{ tessella.home.url ?: home_url }}"{% if tessella.home ? page.path == tessella.home.path : page.home %} aria-current="page"{% endif %}>
         {% set logo = config.theme.logo|first %}
         {% if logo %}
             <img class="logo" src="{{ url(logo.path) }}" alt="{{ tessella.name }}">

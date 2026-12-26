@@ -1,18 +1,18 @@
 <footer class="footer">
     <div class="strip">{{ tessella_mosaic(tessella.name, {cols: 24, rows: 1, large: 0, moves: true, fit: 'xMinYMin slice'}) }}</div>
     <div class="footer-in">
-        <a class="footer-name" href="{{ home_url }}">{{ tessella.name }}</a>
+        <a class="footer-name" href="{{ tessella.home.url ?: home_url }}">{{ tessella.name }}</a>
         <div class="footer-row">
             {% if tessella.topics %}
                 <ul class="topics">
                     {% for topic, link in tessella.topics %}<li><a href="{{ link }}">{{ topic }}</a></li>{% endfor %}
                 </ul>
             {% endif %}
-            {% if config.plugins.simplesearch.enabled %}
+            {% if config.plugins.simplesearch.enabled and not tessella.mini %}
                 {% include 'partials/simplesearch_searchbox.html.twig' ignore missing %}
             {% endif %}
         </div>
-        {% if config.theme.footer %}<div class="footer-text">{{ config.theme.footer|markdown }}</div>{% endif %}
+        {% if config.theme.footer and not tessella.mini %}<div class="footer-text">{{ config.theme.footer|markdown }}</div>{% endif %}
         {% if config.theme.credit %}<p class="credit">{{ tessella_t('THEME_BY')|replace({'%s': '<a href="https://github.com/danzinger/grav-theme-tessella" rel="nofollow">Matthias Danzinger</a>'})|raw }}</p>{% endif %}
     </div>
 </footer>

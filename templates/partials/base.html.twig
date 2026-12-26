@@ -3,17 +3,18 @@
 {% set chrome = tessella_chrome() %}
 {% set hero_style = config.theme.hero_style|default('mosaic') %}
 {% set header_style = config.theme.header_style|default('bar') %}
-{% set scheme_meta = config.theme.scheme == 'auto' ? (chrome.scheme == 'light' ? 'light dark' : 'dark light') : chrome.scheme %}
+{% set scheme_mode = chrome.mode|default('look') %}
+{% set scheme_meta = scheme_mode == 'other' ? (chrome.scheme == 'light' ? 'dark' : 'light') : (scheme_mode == 'auto' ? (chrome.scheme == 'light' ? 'light dark' : 'dark light') : chrome.scheme) %}
 <!DOCTYPE html>
 <html lang="{{ lang.code }}" dir="{{ lang.dir }}" data-hero="{{ hero_style|e('html_attr') }}" data-header="{{ header_style|e('html_attr') }}">
 <head>
 {% block head %}
     <meta charset="utf-8">
-    <title>{% block title %}{% if page.title and not page.home %}{{ page.title }} – {% endif %}{{ tessella.name }}{% endblock %}</title>
+    <title>{% block title %}{% if tessella.mini and tessella.home and page.path == tessella.home.path %}{{ tessella.name }}{% else %}{% if page.title and not page.home %}{{ page.title }} – {% endif %}{{ tessella.name }}{% endif %}{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="{{ scheme_meta }}">
-    <meta name="theme-color" content="{{ chrome.own|e('html_attr') }}">
-    <script>window.tessellaChrome={{ chrome|json_encode|raw }};try{var s=localStorage.getItem('tessella-scheme'),tc=document.querySelector('meta[name="theme-color"]'),cs=document.querySelector('meta[name="color-scheme"]');if(s){document.documentElement.dataset.scheme=s;var isOther=s==='other';if(tc)tc.content=isOther?window.tessellaChrome.other:window.tessellaChrome.own;if(cs)cs.content=isOther?(window.tessellaChrome.scheme==='light'?'dark':'light'):window.tessellaChrome.scheme;}else if({{ config.theme.scheme == 'auto' ? 'true' : 'false' }}&&tc){var devDark=matchMedia('(prefers-color-scheme:dark)').matches;if((window.tessellaChrome.scheme==='light'&&devDark)||(window.tessellaChrome.scheme==='dark'&&!devDark))tc.content=window.tessellaChrome.other;}}catch(e){}</script>
+    <meta name="theme-color" content="{{ (scheme_mode == 'other' ? chrome.other : chrome.own)|e('html_attr') }}">
+    <script>window.tessellaChrome={{ chrome|json_encode|raw }};try{var c=window.tessellaChrome,s=localStorage.getItem('tessella-scheme'),tc=document.querySelector('meta[name="theme-color"]'),cs=document.querySelector('meta[name="color-scheme"]'),devDark=matchMedia('(prefers-color-scheme:dark)').matches,o=s==='other'||(s!=='own'&&(c.mode==='other'||(c.mode==='auto'&&devDark===(c.scheme==='light'))));if(s==='own'||s==='other'){document.documentElement.dataset.scheme=s;}else if(c.mode==='other'){document.documentElement.dataset.scheme='other';}if(tc)tc.content=o?c.other:c.own;if(cs)cs.content=o?(c.scheme==='light'?'dark':'light'):c.scheme;}catch(e){}</script>
     {% include 'partials/metadata.html.twig' ignore missing %}
     {% set favicon = config.theme.favicon|first %}
     <link rel="icon" href="{{ favicon ? url(favicon.path) : tessella_icon()|raw }}">

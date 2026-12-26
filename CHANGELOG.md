@@ -1,3 +1,10 @@
+# v1.2.0
+## 12/26/2026
+
+1. [](#new)
+    * Added `mini_site: true` page option so modular pages and sub-sections can act as standalone websites with their own brand name, anchor navigation, and clean footer.
+    * Added `scheme: other` (inverted dark/light) option in theme settings and per-page frontmatter (`look`, `other`, `auto`) with accurate pre-paint `theme-color` and `color-scheme`.
+
 # v1.1.0
 ## 12/25/2026
 
