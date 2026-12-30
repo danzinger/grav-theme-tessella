@@ -1,3 +1,10 @@
+# v1.2.1
+##  12/31/2026
+
+1. [](#bugfix)
+    * "Add example content" in the theme settings did nothing. It adds the pages and photos now.
+    * The header works in Grav 2 with the Twig 3 compatibility switched off.
+
 # v1.2.0
 ## 12/26/2026
 

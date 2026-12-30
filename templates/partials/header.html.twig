@@ -1,7 +1,7 @@
 {% set minimal = config.theme.header_style|default('bar') == 'minimal' %}
 {% set many = minimal or tessella.menu|length > 6 %}
 {% set nested = false %}
-{% for entry in tessella.menu if entry.pages %}{% set nested = true %}{% endfor %}
+{% for entry in tessella.menu|filter(e => e.pages) %}{% set nested = true %}{% endfor %}
 {% macro nav_tree(items, page_url) %}
     {% import _self as self %}
     <ul>

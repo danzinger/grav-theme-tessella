@@ -38,7 +38,7 @@ class Tessella extends Theme
     {
         $object = $event['object'];
         $file = $object instanceof Data ? $object->file() : null;
-        if (!$file || substr(str_replace('\\', '/', $file->filename()), -20) !== '/themes/tessella.yaml') {
+        if (!$file || !Utils::endsWith(str_replace('\\', '/', $file->filename()), '/themes/tessella.yaml')) {
             return;
         }
         if (!$object->get('add_demo')) {
