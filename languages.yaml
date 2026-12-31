@@ -1,5 +1,6 @@
 en:
   THEME_TESSELLA:
+    ALL: "All"
     MENU: "Menu"
     CLOSE: "Close"
     BEFORE: "Previous"
@@ -35,8 +36,63 @@ en:
     PHOTO_HELP: "Leave it empty to use the first photo of the page. Without a photo the page has a mosaic."
     LOOK_PAGE: "Look of this page"
     LIMIT: "Posts per page"
+    TONE: "Colour"
+    TONE_AUTO: "Automatic"
+    TONE_LIGHT: "Light"
+    TONE_INK: "Dark"
+    BUTTONS: "Buttons"
+    BUTTON_TEXT: "Text on the button"
+    NUMBER: "Large number"
+    NOTE: "Small text"
+    NOTE_BELOW: "Small text below"
+    BOXED: "With space around"
+    SWIPE: "A row to swipe on phones"
+    LAYOUT: "Layout"
+    ROW: "A row to swipe"
+    WITH_MOSAIC: "Mosaics between the photos"
+    BIG_AT_END: "Begin with the large photo at the end"
+    FROM_PHOTOS: "All photos below this page"
+    FROM: "Posts below this page"
+    IMAGE_ALIGN: "Side of the photo"
+    TILE_ALIGN: "Side of the tile"
+    LEFT: "Left"
+    RIGHT: "Right"
+    LEAD: "Large text"
+    PHOTO_PHONE: "Photo on phones"
+    PHOTO_NIGHT: "Photo in the dark"
+    PHOTO_NIGHT_PHONE: "Photo on phones in the dark"
+    WORDS: "Words on the photo"
+    LIGHT: "Light"
+    DARK: "Dark"
+    LOW: "Words at the bottom"
+    LOW_HERO: "Low"
+    STEPS: "Steps of tiles at the bottom"
+    TOPIC: "Only this topic"
+    SKIP: "Leave out the first"
+    REVERSE: "The other way round"
+    BIG: "The first one large"
+    PRICES: "Prices"
+    PRICE: "Price"
+    LINES: "What is included, one per line"
+    HIGHLIGHT: "Highlight"
+    QUOTES: "Quotes"
+    NAME: "Name"
+    QUESTIONS: "Questions"
+    QUESTION: "Question"
+    ANSWER: "Answer"
+    SHAPE: "Shape of the photo"
+    ARCH: "Arch"
+    CIRCLE: "Circle"
+    LEAF: "Leaf"
+    LINE: "Line below the title"
+    LINE_HELP: "Instead of topic and date"
+    FILTER: "Filter by topic"
+    MINI_SITE: "A site of its own"
+    MINI_SITE_HELP: "This page and all pages below it have their own name, menu and footer."
+    FOOTER_HELP: "Only in a site of its own"
 ar:
   THEME_TESSELLA:
+    ALL: "الكل"
     MENU: "القائمة"
     CLOSE: "إغلاق"
     BEFORE: "السابق"
@@ -57,6 +113,7 @@ ar:
     LIST: "قائمة"
 bn:
   THEME_TESSELLA:
+    ALL: "সব"
     MENU: "মেনু"
     CLOSE: "বন্ধ করুন"
     BEFORE: "আগের"
@@ -77,6 +134,7 @@ bn:
     LIST: "তালিকা"
 bo:
   THEME_TESSELLA:
+    ALL: "ཚང་མ།"
     MENU: "དཀར་ཆག"
     MINUTES: "སྐར་མ་ %d"
     SEARCH: "བཤེར་འཚོལ།"
@@ -94,6 +152,7 @@ bo:
     LIST: "གསལ་ཐོ།"
 de:
   THEME_TESSELLA:
+    ALL: "Alle"
     MENU: "Menü"
     CLOSE: "Schließen"
     BEFORE: "Zurück"
@@ -129,8 +188,63 @@ de:
     PHOTO_HELP: "Leer lassen, um das erste Foto der Seite zu nehmen. Ohne Foto hat die Seite ein Mosaik."
     LOOK_PAGE: "Look dieser Seite"
     LIMIT: "Beiträge pro Seite"
+    TONE: "Farbe"
+    TONE_AUTO: "Automatisch"
+    TONE_LIGHT: "Hell"
+    TONE_INK: "Dunkel"
+    BUTTONS: "Knöpfe"
+    BUTTON_TEXT: "Text auf dem Knopf"
+    NUMBER: "Große Zahl"
+    NOTE: "Kleiner Text"
+    NOTE_BELOW: "Kleiner Text darunter"
+    BOXED: "Mit Abstand rundherum"
+    SWIPE: "Am Handy eine Reihe zum Wischen"
+    LAYOUT: "Anordnung"
+    ROW: "Eine Reihe zum Wischen"
+    WITH_MOSAIC: "Mosaike zwischen den Fotos"
+    BIG_AT_END: "Das große Foto zuerst am Ende"
+    FROM_PHOTOS: "Alle Fotos unter dieser Seite"
+    FROM: "Beiträge unter dieser Seite"
+    IMAGE_ALIGN: "Seite des Fotos"
+    TILE_ALIGN: "Seite der Kachel"
+    LEFT: "Links"
+    RIGHT: "Rechts"
+    LEAD: "Großer Text"
+    PHOTO_PHONE: "Foto am Handy"
+    PHOTO_NIGHT: "Foto im Dunkeln"
+    PHOTO_NIGHT_PHONE: "Foto am Handy im Dunkeln"
+    WORDS: "Schrift auf dem Foto"
+    LIGHT: "Hell"
+    DARK: "Dunkel"
+    LOW: "Schrift unten"
+    LOW_HERO: "Niedrig"
+    STEPS: "Stufen aus Kacheln unten"
+    TOPIC: "Nur dieses Thema"
+    SKIP: "Die ersten weglassen"
+    REVERSE: "Umgekehrte Reihenfolge"
+    BIG: "Den ersten groß"
+    PRICES: "Preise"
+    PRICE: "Preis"
+    LINES: "Was dabei ist, eines pro Zeile"
+    HIGHLIGHT: "Hervorheben"
+    QUOTES: "Zitate"
+    NAME: "Name"
+    QUESTIONS: "Fragen"
+    QUESTION: "Frage"
+    ANSWER: "Antwort"
+    SHAPE: "Form des Fotos"
+    ARCH: "Bogen"
+    CIRCLE: "Kreis"
+    LEAF: "Blatt"
+    LINE: "Zeile unter dem Titel"
+    LINE_HELP: "Statt Thema und Datum"
+    FILTER: "Nach Thema filtern"
+    MINI_SITE: "Eine eigene Website"
+    MINI_SITE_HELP: "Diese Seite und alle Seiten darunter haben einen eigenen Namen, ein eigenes Menü und eine eigene Fußzeile."
+    FOOTER_HELP: "Nur bei einer eigenen Website"
 es:
   THEME_TESSELLA:
+    ALL: "Todas"
     MENU: "Menú"
     CLOSE: "Cerrar"
     BEFORE: "Anterior"
@@ -151,6 +265,7 @@ es:
     LIST: "Lista"
 fr:
   THEME_TESSELLA:
+    ALL: "Toutes"
     MENU: "Menu"
     CLOSE: "Fermer"
     BEFORE: "Précédent"
@@ -171,6 +286,7 @@ fr:
     LIST: "Liste"
 hi:
   THEME_TESSELLA:
+    ALL: "सभी"
     MENU: "मेन्यू"
     CLOSE: "बंद करें"
     BEFORE: "पिछला"
@@ -191,6 +307,7 @@ hi:
     LIST: "सूची"
 id:
   THEME_TESSELLA:
+    ALL: "Semua"
     MENU: "Menu"
     CLOSE: "Tutup"
     BEFORE: "Sebelumnya"
@@ -211,6 +328,7 @@ id:
     LIST: "Daftar"
 it:
   THEME_TESSELLA:
+    ALL: "Tutte"
     MENU: "Menu"
     CLOSE: "Chiudi"
     BEFORE: "Precedente"
@@ -231,6 +349,7 @@ it:
     LIST: "Elenco"
 ja:
   THEME_TESSELLA:
+    ALL: "すべて"
     MENU: "メニュー"
     CLOSE: "閉じる"
     BEFORE: "前へ"
@@ -251,6 +370,7 @@ ja:
     LIST: "リスト"
 pt:
   THEME_TESSELLA:
+    ALL: "Todas"
     MENU: "Menu"
     CLOSE: "Fechar"
     BEFORE: "Anterior"
@@ -271,6 +391,7 @@ pt:
     LIST: "Lista"
 sw:
   THEME_TESSELLA:
+    ALL: "Zote"
     MENU: "Menyu"
     CLOSE: "Funga"
     BEFORE: "Iliyotangulia"
@@ -291,6 +412,7 @@ sw:
     LIST: "Orodha"
 tr:
   THEME_TESSELLA:
+    ALL: "Hepsi"
     MENU: "Menü"
     CLOSE: "Kapat"
     BEFORE: "Önceki"
@@ -311,6 +433,7 @@ tr:
     LIST: "Liste"
 ug:
   THEME_TESSELLA:
+    ALL: "ھەممىسى"
     MENU: "تىزىملىك"
     CLOSE: "تاقاش"
     BEFORE: "ئالدىنقى"
@@ -331,6 +454,7 @@ ug:
     LIST: "تىزىم"
 uk:
   THEME_TESSELLA:
+    ALL: "Усі"
     MENU: "Меню"
     CLOSE: "Закрити"
     BEFORE: "Назад"
@@ -351,6 +475,7 @@ uk:
     LIST: "Список"
 zh:
   THEME_TESSELLA:
+    ALL: "全部"
     MENU: "菜单"
     CLOSE: "关闭"
     BEFORE: "上一张"

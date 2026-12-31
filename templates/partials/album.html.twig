@@ -1,16 +1,29 @@
-<div class="album">
+{% set row = page.header.layout == 'row' %}
+{% set filter = page.header.filter and not row %}
+{% if filter %}
+    <div class="filter" hidden>
+        <button type="button" class="tone-0" aria-pressed="true" data-topic="">{{ tessella_t('ALL') }}</button>
+        {% for topic in tessella_topics_of(page, album) %}<button type="button" class="tone-{{ loop.index0 % 4 + 1 }}" aria-pressed="false" data-topic="{{ topic|e('html_attr') }}">{{ topic }}</button>{% endfor %}
+    </div>
+{% endif %}
+<div class="album{{ row ? ' is-row' }}{{ filter ? ' is-filtered' }}"{% if row %} tabindex="0" role="region" aria-label="{{ page.title }}"{% endif %}>
     {% for tile in album %}
         {% set class = 'is-' ~ tile.size ~ (tile.end ? ' at-end') %}
-        {% if tile.image %}
-            <a class="{{ class }}" href="{{ tile.url }}" data-caption="{{ tile.caption }}"{% if not tile.caption %} aria-label="{{ tile.name }}"{% endif %}>{{ tessella_picture(tile.image, tile.size == 'small' ? '(min-width: 900px) 25vw, 50vw' : (tile.size == 'big' ? '(min-width: 900px) 50vw, 100vw' : '100vw'), loop.first) }}</a>
+        {% set sizes = filter ? '(min-width: 900px) 33vw, 50vw' : (row ? '(min-width: 900px) 25vw, 75vw' : (tile.size == 'small' ? '(min-width: 900px) 25vw, 50vw' : (tile.size == 'big' ? '(min-width: 900px) 50vw, 100vw' : '100vw'))) %}
+        {% if tile.image and tile.leads %}
+            <a class="{{ class }} leads" href="{{ tile.url }}" aria-label="{{ tile.name }}">{{ tessella_picture(tile.image, sizes) }}</a>
+        {% elseif tile.image %}
+            <a class="{{ class }}" href="{{ tile.url }}" data-caption="{{ tile.caption }}"{% if tile.topic %} data-topic="{{ tile.topic }}"{% endif %}{% if tile.credit %} data-credit="{{ tile.credit }}" data-credit-url="{{ tile.credit_url }}"{% endif %}{% if not tile.caption %} aria-label="{{ tile.name }}"{% endif %}>{{ tessella_picture(tile.image, sizes, loop.first and page.template == 'photos') }}</a>
         {% else %}
             <div class="{{ class }}">{{ tessella_mosaic(tile.words, {cols: 2, rows: 2, large: 0}) }}</div>
         {% endif %}
     {% endfor %}
+    {% if filter %}{% for i in 1..5 %}<div class="is-small filler" hidden>{{ tessella_mosaic(page.title ~ i, {cols: 2, rows: 2, large: 0}) }}</div>{% endfor %}{% endif %}
 </div>
-<dialog class="viewer" aria-label="{{ page.title }}">
-    <figure><img alt=""><figcaption></figcaption></figure>
-    <button type="button" class="round before" aria-label="{{ tessella_t('BEFORE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
-    <button type="button" class="round after" aria-label="{{ tessella_t('AFTER') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
-    <button type="button" class="round close" aria-label="{{ tessella_t('CLOSE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2.5"/></svg></button>
-</dialog>
+{% if row %}
+    <div class="row-buttons" hidden>
+        <button type="button" class="round before" aria-label="{{ tessella_t('BEFORE') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+        <span class="row-place"></span>
+        <button type="button" class="round after" aria-label="{{ tessella_t('AFTER') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+    </div>
+{% endif %}

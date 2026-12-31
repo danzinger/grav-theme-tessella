@@ -1,5 +1,5 @@
 {% set minimal = config.theme.header_style|default('bar') == 'minimal' %}
-{% set many = minimal or tessella.menu|length > 6 %}
+{% set many = minimal or tessella.menu|length > 8 or (tessella.menu|length > 6 and tessella.menu|map(e => e.title)|join|length > 55) %}
 {% set nested = false %}
 {% for entry in tessella.menu|filter(e => e.pages) %}{% set nested = true %}{% endfor %}
 {% macro nav_tree(items, page_url) %}

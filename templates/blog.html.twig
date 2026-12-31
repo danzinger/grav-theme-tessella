@@ -3,17 +3,19 @@
 {% block body %}
     {% set parts = tessella_parts(page) %}
     {% set list = tessella_posts(page) %}
+    {% set first = page.home or (tessella.mini and tessella.home.path == page.path and not tessella_cover(page)) %}
     {% if list.topic %}
         {% include 'partials/top.html.twig' with {title: list.topic|e, low: true} %}
     {% else %}
         {% include 'partials/top.html.twig' with {
             title: parts.title ?: (page.home ? tessella.name : page.title)|e, words: page.home ? tessella.name : page.title,
-            text: parts.text, low: not page.home or list.current > 1
+            text: parts.text, low: not first or list.current > 1
         } %}
     {% endif %}
     {% if list.posts %}
         {% include 'partials/wall.html.twig' with {posts: list.posts, first: not page.home} %}
         {% include 'partials/pages.html.twig' %}
+        {% if page.header.after and list.current == 1 %}<div class="is-ink"><div class="text is-intro">{{ page.header.after|markdown }}</div></div>{% endif %}
     {% else %}
         <div class="text"><p>{{ tessella_t('EMPTY') }}</p></div>
     {% endif %}

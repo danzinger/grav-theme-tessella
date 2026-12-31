@@ -1,0 +1,9 @@
+{% if content|trim %}<div class="text is-intro">{{ tessella_text(content, page) }}</div>{% endif %}
+<div class="squares">
+    {% for quote in page.header.quotes %}
+        <figure class="tile quote tone-{{ (quote.tone ~ '' != '' ? quote.tone : loop.index0 % 5)|e('html_attr') }}">
+            <blockquote>{{ quote.text }}</blockquote>
+            {% if quote.name %}<figcaption>{{ quote.name }}</figcaption>{% endif %}
+        </figure>
+    {% endfor %}
+</div>

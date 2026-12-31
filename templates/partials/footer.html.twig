@@ -8,11 +8,11 @@
                     {% for topic, link in tessella.topics %}<li><a href="{{ link }}">{{ topic }}</a></li>{% endfor %}
                 </ul>
             {% endif %}
-            {% if config.plugins.simplesearch.enabled and not tessella.mini %}
+            {% if config.plugins.simplesearch.enabled and tessella.search %}
                 {% include 'partials/simplesearch_searchbox.html.twig' ignore missing %}
             {% endif %}
         </div>
-        {% if config.theme.footer and not tessella.mini %}<div class="footer-text">{{ config.theme.footer|markdown }}</div>{% endif %}
+        {% if tessella.footer %}<div class="footer-text">{{ tessella.footer|markdown }}</div>{% endif %}
         {% if config.theme.credit %}<p class="credit">{{ tessella_t('THEME_BY')|replace({'%s': '<a href="https://github.com/danzinger/grav-theme-tessella" rel="nofollow">Matthias Danzinger</a>'})|raw }}</p>{% endif %}
     </div>
 </footer>

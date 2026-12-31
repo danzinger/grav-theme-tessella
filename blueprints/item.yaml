@@ -14,3 +14,47 @@ form:
           import@:
             type: partials/tessella
             context: blueprints://pages
+        features:
+          type: tab
+          title: THEME_TESSELLA.TILES_TAB
+          fields:
+            header.features:
+              type: list
+              label: THEME_TESSELLA.TILES_TAB
+              fields:
+                .header:
+                  type: text
+                  label: PLUGIN_ADMIN.TITLE
+                .text:
+                  type: textarea
+                  label: PLUGIN_ADMIN.CONTENT
+                .url:
+                  type: text
+                  label: Link
+                .image:
+                  type: filepicker
+                  label: THEME_TESSELLA.PHOTO
+                  preview_images: true
+                  accept:
+                    - .jpg
+                    - .jpeg
+                    - .png
+                    - .webp
+                    - .avif
+                .number:
+                  type: text
+                  label: THEME_TESSELLA.NUMBER
+                .note:
+                  type: text
+                  label: THEME_TESSELLA.NOTE
+                .tone:
+                  type: select
+                  label: THEME_TESSELLA.TONE
+                  size: small
+                  options:
+                    '': THEME_TESSELLA.TONE_AUTO
+                    0: THEME_TESSELLA.TONE_LIGHT
+                    1: '1'
+                    2: '2'
+                    3: '3'
+                    4: '4'

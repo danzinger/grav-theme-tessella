@@ -1,0 +1,5 @@
+{% if buttons %}
+    <p class="buttons">
+        {% for button in buttons %}<a class="button" href="{{ tessella_link(button.url) }}">{{ button.text }}</a>{% endfor %}
+    </p>
+{% endif %}

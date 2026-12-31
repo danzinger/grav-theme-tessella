@@ -1,0 +1,6 @@
+{% set posts = tessella_wall(page) %}
+{% if content|trim %}<div class="text is-intro">{{ tessella_text(content, page) }}</div>{% endif %}
+{% if posts %}
+    {% include 'partials/wall.html.twig' with {posts: posts, even: not page.header.big, layout: page.header.layout, level: content|trim ? 3 : 2} %}
+    {% if page.header.buttons %}<div class="text after">{% include 'partials/buttons.html.twig' with {buttons: page.header.buttons} %}</div>{% endif %}
+{% endif %}

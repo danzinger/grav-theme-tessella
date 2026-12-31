@@ -1,0 +1,7 @@
+{# The search of the plugin SimpleSearch. A mini site with a page of the type "simplesearch_results" searches only itself. #}
+<div class="search-wrapper">
+    <form action="{{ tessella_search_url() }}" method="get" role="search">
+        <input name="query" type="search" required minlength="{{ config.plugins.simplesearch.min_query_length|default(3) }}" aria-label="{{ tessella_t('SEARCH') }}" value="{{ query|e('html_attr') }}">
+        <button type="submit">{{ tessella_t('SEARCH') }}</button>
+    </form>
+</div>

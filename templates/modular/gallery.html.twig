@@ -1,2 +1,2 @@
-{% if content|trim %}<div class="text is-intro">{{ tessella_text(content) }}</div>{% endif %}
+{% if content|trim %}<div class="text is-intro{{ page.header.layout == 'row' ? ' is-title' }}">{{ tessella_text(content, page) }}</div>{% endif %}
 {% include 'partials/album.html.twig' with {album: tessella_album(page)} %}

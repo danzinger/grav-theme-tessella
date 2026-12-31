@@ -11,6 +11,22 @@ form:
           fields:
             header.tiles:
               unset@: true
+            header.from:
+              type: text
+              label: THEME_TESSELLA.FROM_PHOTOS
+              toggleable: true
+              placeholder: /nice
+            header.filter:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.FILTER
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
           import@:
             type: partials/tessella
             context: blueprints://pages

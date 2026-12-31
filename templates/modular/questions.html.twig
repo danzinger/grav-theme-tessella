@@ -1,0 +1,9 @@
+<div class="text questions">
+    {{ tessella_text(content, page) }}
+    {% for item in page.header.questions %}
+        <details>
+            <summary>{{ item.question }}</summary>
+            <div>{{ item.answer|markdown }}</div>
+        </details>
+    {% endfor %}
+</div>

@@ -13,3 +13,43 @@ form:
               unset@: true
             header.look:
               unset@: true
+            header.scheme:
+              unset@: true
+            header.mini_site:
+              unset@: true
+            header.footer:
+              unset@: true
+            header.line:
+              unset@: true
+            header.tone:
+              unset@: true
+            header.image_shape:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.SHAPE
+              size: medium
+              options:
+                arch: THEME_TESSELLA.ARCH
+                circle: THEME_TESSELLA.CIRCLE
+                leaf: THEME_TESSELLA.LEAF
+            header.low:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.LOW_HERO
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.buttons:
+              type: list
+              label: THEME_TESSELLA.BUTTONS
+              fields:
+                .text:
+                  type: text
+                  label: THEME_TESSELLA.BUTTON_TEXT
+                .url:
+                  type: text
+                  label: Link

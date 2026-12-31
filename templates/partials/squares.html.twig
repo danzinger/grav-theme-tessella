@@ -1,0 +1,13 @@
+{# Tiles next to each other: a heading, a sentence, and if you like a photo, a big number, a note and a link #}
+<div class="squares{{ page.header.boxed ? ' is-boxed' }}{{ page.header.swipe ? ' is-swipe' }}"{% if page.header.swipe %} tabindex="0" role="region" aria-label="{{ page.title }}"{% endif %}>
+    {% for feature in page.header.features %}
+        {% set photo = tessella_media(page, feature.image) %}
+        <div class="{{ photo ? 'pictured' : 'tile tone-' ~ (feature.tone ~ '' != '' ? feature.tone : loop.index % 5)|e('html_attr') }}">
+            {% if photo %}<div class="cover">{{ tessella_picture(photo, '(min-width: 900px) 33vw, 100vw') }}{{ tessella_sign(photo) }}</div>{% endif %}
+            {% if feature.number %}<p class="number">{{ feature.number }}</p>{% endif %}
+            {% if feature.note %}<p class="note">{{ feature.note }}</p>{% endif %}
+            {% if feature.header %}<h3>{% if feature.url %}<a href="{{ tessella_link(feature.url) }}">{{ feature.header }}</a>{% else %}{{ feature.header }}{% endif %}</h3>{% endif %}
+            {% if feature.text %}<p>{{ feature.text }}</p>{% endif %}
+        </div>
+    {% endfor %}
+</div>

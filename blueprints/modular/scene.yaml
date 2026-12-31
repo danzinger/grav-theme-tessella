@@ -1,0 +1,114 @@
+title: Large photo
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.hero_image:
+              type: filepicker
+              label: THEME_TESSELLA.PHOTO
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+                - .avif
+            header.image_phone:
+              type: filepicker
+              label: THEME_TESSELLA.PHOTO_PHONE
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+                - .avif
+            header.image_night:
+              type: filepicker
+              label: THEME_TESSELLA.PHOTO_NIGHT
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+                - .avif
+            header.image_night_phone:
+              type: filepicker
+              label: THEME_TESSELLA.PHOTO_NIGHT_PHONE
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+                - .avif
+            header.words:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.WORDS
+              size: medium
+              options:
+                light: THEME_TESSELLA.LIGHT
+                dark: THEME_TESSELLA.DARK
+            header.low:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.LOW
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.tone:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TONE
+              size: small
+              options:
+                0: THEME_TESSELLA.TONE_LIGHT
+                1: '1'
+                2: '2'
+                3: '3'
+                4: '4'
+            header.align:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TILE_ALIGN
+              size: medium
+              options:
+                left: THEME_TESSELLA.LEFT
+                right: THEME_TESSELLA.RIGHT
+            header.mosaic:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.STEPS
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.buttons:
+              type: list
+              label: THEME_TESSELLA.BUTTONS
+              fields:
+                .text:
+                  type: text
+                  label: THEME_TESSELLA.BUTTON_TEXT
+                .url:
+                  type: text
+                  label: Link

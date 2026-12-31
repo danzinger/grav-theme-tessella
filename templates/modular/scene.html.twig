@@ -1,0 +1,21 @@
+{# A photo as large as the screen with a word as large as it gets. What there is to say stands on a tile. #}
+{% set parts = tessella_parts(page) %}
+{% set header = page.header %}
+{% set tag = tessella_first(page) ? 'h1' : 'h2' %}
+{% set photo = tessella_media(page, header.hero_image) ?: tessella_cover(page) %}
+{% set night = tessella_media(page, header.image_night) %}
+{% set text = parts.text|trim %}
+{% set tile = header.tone ~ '' != '' and header.tone != 'ink' %}
+<section class="scene{{ header.mosaic ? ' has-steps' }}{{ header.low ? ' is-low' }}{{ night ? ' has-night' }}{{ header.words ? ' is-' ~ header.words|e('html_attr') }}">
+    {% if photo %}{{ tessella_scene(photo, tessella_media(page, header.image_phone), 'by-day', tag == 'h1') }}{% endif %}
+    {% if night %}{{ tessella_scene(night, tessella_media(page, header.image_night_phone), 'by-night') }}{% endif %}
+    {% if header.mosaic %}<div class="steps">{{ tessella_mosaic(parts.title|striptags ?: page.title, {cols: 16, rows: 5, large: 8, tones: 6, moves: true, fit: 'xMinYMin slice'}) }}</div>{% endif %}
+    <div class="words">
+        {% if parts.title %}<{{ tag }} style="--letters: {{ tessella_letters(parts.title) }}">{{ parts.title|raw }}</{{ tag }}>{% endif %}
+        {% if text and not tile %}<div class="lead">{{ text|raw }}</div>{% include 'partials/buttons.html.twig' with {buttons: header.buttons} %}{% endif %}
+    </div>
+    {% if tile and (text or header.buttons) %}
+        <div class="tile tone-{{ header.tone|e('html_attr') }}{{ header.align == 'right' ? ' at-end' }}"><div class="lead">{{ text|raw }}</div>{% include 'partials/buttons.html.twig' with {buttons: header.buttons} %}</div>
+    {% endif %}
+    {{ tessella_sign(photo) }}
+</section>

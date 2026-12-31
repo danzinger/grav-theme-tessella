@@ -23,13 +23,23 @@ class Tessella extends Theme
     /** @var array Places of pages among their siblings, by path of the parent */
     private $places = [];
 
+    /** @var array Names for the opening of a post that this page already has */
+    private $opening = [];
+
+    /** @var PageInterface|false|null The page with the photo credits */
+    private $credits;
+
+    /** @var array Looks that are ready, by path of the page */
+    private $drawn = [];
+
     public static function getSubscribedEvents()
     {
         return [
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onAdminTwigTemplatePaths' => ['onAdminTwigTemplatePaths', 0],
             'onAdminCreatePageFrontmatter' => ['onAdminCreatePageFrontmatter', 0],
-            'onAdminSave' => ['onAdminSave', 0]
+            'onAdminSave' => ['onAdminSave', 0],
+            'onSimpleSearchCollection' => ['onSimpleSearchCollection', 0]
         ];
     }
 
@@ -105,8 +115,9 @@ class Tessella extends Theme
         $html = ['is_safe' => ['html']];
         $functions = [
             'mosaic' => $html, 'picture' => $html, 'text' => $html, 'head_css' => $html, 'chrome' => [], 'icon' => [], 't' => [],
-            'lang' => [], 'site' => [], 'posts' => [], 'below' => [], 'parts' => [], 'album' => [],
-            'cover' => [], 'tone' => [], 'date' => [], 'minutes' => [], 'excerpt' => [], 'topic_url' => []
+            'lang' => [], 'site' => [], 'posts' => [], 'below' => [], 'parts' => [], 'album' => [], 'wall' => [], 'styles' => [],
+            'cover' => [], 'tone' => [], 'date' => [], 'minutes' => [], 'excerpt' => [], 'topic_url' => [], 'sign' => $html,
+            'colors' => $html, 'media' => [], 'link' => [], 'line' => $html, 'scene' => $html, 'letters' => [], 'credits' => [], 'first' => [], 'opens' => $html, 'search_url' => [], 'topics_of' => []
         ];
         foreach ($functions as $name => $options) {
             $method = lcfirst(str_replace('_', '', ucwords($name, '_')));
@@ -123,46 +134,107 @@ class Tessella extends Theme
         return $looks ?: $looks = require __DIR__ . '/classes/looks.php';
     }
 
+    /** A field of this page. The pages of a mini site also have what stands above them in it. */
+    private function own(string $field)
+    {
+        $page = $this->grav['page'] ?? null;
+        if (!$page instanceof PageInterface) {
+            return null;
+        }
+        $mini = $this->miniSite();
+        $all = [];
+        for ($p = $page; $p instanceof PageInterface && !$p->root(); $p = $p->parent()) {
+            $value = $p->header()->{$field} ?? null;
+            if (is_array($value)) {
+                $all += $value;
+            } elseif ($value !== null && $value !== '') {
+                return $value;
+            }
+            if (!$mini || $p->path() === $mini->path()) {
+                break;
+            }
+        }
+
+        return $all ?: null;
+    }
+
     /** The look of the site. A page can have one of its own. */
     private function look(): array
     {
-        $looks = self::looks();
         $page = $this->grav['page'] ?? null;
-        $own = $page instanceof PageInterface ? (string)($page->header()->look ?? '') : '';
+        $key = $page instanceof PageInterface ? (string)$page->path() : '';
+        if (isset($this->drawn[$key])) {
+            return $this->drawn[$key];
+        }
+        $looks = self::looks();
+        $own = (string)$this->own('look');
         $name = isset($looks[$own]) ? $own : (string)$this->config->get('theme.look', 'lisbon');
         $name = isset($looks[$name]) ? $name : 'lisbon';
         $look = $looks[$name] + ['name' => $name];
+        $headings = (string)$this->own('headings');
+        if (isset($looks[$headings])) {
+            $look['heading'] = $looks[$headings]['heading'];
+        }
 
         // Colours of one's own go on top of the look of the site
-        foreach ($name === $own ? [] : (array)$this->config->get('theme.colors', []) as $key => $color) {
+        if ($name !== $own) {
+            $look['colors'] = $this->paint($look['colors'], (array)$this->config->get('theme.colors', []));
+        }
+        $look['colors'] = $this->paint($look['colors'], (array)$this->own('colors'));
+        $look['other'] = $this->paint(Palette::other($look['colors']), (array)$this->own('colors_other'));
+
+        return $this->drawn[$key] = $look;
+    }
+
+    /** Puts colours of one's own on top of others */
+    private function paint(array $colors, array $own): array
+    {
+        $mixed = false;
+        foreach ($own as $key => $color) {
             $color = Palette::hex($color);
-            if ($color && isset($look['colors'][$key])) {
-                $look['colors'][$key] = $color;
-                $mixed = $key === 'base' || $key === 'contrast';
+            if ($color && isset($colors[$key])) {
+                $colors[$key] = $color;
+                $mixed = $mixed || $key === 'base' || $key === 'contrast';
             }
         }
-        if (!empty($mixed)) {
-            $look['colors']['surface'] = Palette::mix($look['colors']['base'], $look['colors']['contrast'], 0.1);
-            $look['colors']['muted'] = Palette::mix($look['colors']['base'], $look['colors']['contrast'], 0.7);
+        if ($mixed) {
+            foreach (['surface' => 0.1, 'muted' => 0.7] as $key => $share) {
+                $colors[$key] = Palette::hex($own[$key] ?? '') ?: Palette::mix($colors['base'], $colors['contrast'], $share);
+            }
         }
 
-        return $look;
+        return $colors;
+    }
+
+    /** The colours of a part of a page, for its style attribute */
+    public function colors(PageInterface $page): string
+    {
+        $own = (array)($page->header()->colors ?? []);
+        if (!$own) {
+            return '';
+        }
+        $colors = $this->paint($this->look()['colors'], $own);
+        $css = '';
+        foreach (['1', '2', '3', '4'] as $i) {
+            $css .= '--color-' . $i . ':' . $colors[$i] . ';--ink-' . $i . ':' . Palette::ink($colors[$i], [$colors['contrast'], $colors['base']]) . ';';
+        }
+
+        return $css;
     }
 
     /** Effective appearance mode for this page: look, other, or auto. */
     private function scheme(): string
     {
-        $page = $this->grav['page'] ?? null;
-        $own = $page instanceof PageInterface ? (string)($page->header()->scheme ?? '') : '';
+        $own = (string)$this->own('scheme');
         $mode = in_array($own, ['look', 'other', 'auto'], true) ? $own : (string)$this->config->get('theme.scheme', 'look');
 
         return in_array($mode, ['look', 'other', 'auto'], true) ? $mode : 'look';
     }
 
     /** Nearest ancestor (or current page) configured as an independent mini-site. */
-    private function miniSite(): ?PageInterface
+    private function miniSite(?PageInterface $page = null): ?PageInterface
     {
-        $page = $this->grav['page'] ?? null;
+        $page = $page ?: $this->grav['page'] ?? null;
         for ($p = $page; $p instanceof PageInterface && !$p->root(); $p = $p->parent()) {
             if (!empty($p->header()->mini_site)) {
                 return $p;
@@ -176,7 +248,8 @@ class Tessella extends Theme
     public function chrome(): array
     {
         $look = $this->look();
-        $other = Palette::other($look['colors']);
+        $other = $look['other'];
+
         return [
             'own' => $look['colors']['base'],
             'other' => $other['base'],
@@ -189,7 +262,7 @@ class Tessella extends Theme
     {
         $look = $this->look();
         $own = Palette::css($look['colors']);
-        $other = Palette::css(Palette::other($look['colors']));
+        $other = Palette::css($look['other']);
         $scheme = $this->scheme();
         $fonts = '--font-heading:' . $look['heading']['font'] . ';--weight:' . $look['heading']['weight']
             . ';--spacing:' . $look['heading']['spacing'] . ';--line:' . $look['heading']['line']
@@ -302,12 +375,19 @@ class Tessella extends Theme
         if ($mini) {
             $current = $this->grav['page'] ?? null;
             $menu = [];
-            if ($mini->template() === 'modular') {
+            $pages = [];
+            foreach ($mini->children()->visible() as $child) {
+                $header = $child->header();
+                if ($child->published() && !$child->isModule() && ($child->template() !== 'item' || !empty($header->menu))) {
+                    $pages[] = $child;
+                }
+            }
+            if (!$pages && $mini->template() === 'modular') {
                 foreach ($mini->collection() as $module) {
                     if ($module->template() === 'modular/hero') {
                         continue;
                     }
-                    $label = trim((string)$module->menu());
+                    $label = ($module->header()->menu ?? null) === '' ? '' : trim((string)$module->menu());
                     if ($label === '') {
                         continue;
                     }
@@ -318,17 +398,19 @@ class Tessella extends Theme
                     $menu[] = ['title' => $label, 'url' => $base . '#' . $anchor, 'active' => false, 'pages' => []];
                 }
             } else {
-                foreach ($mini->children()->visible() as $child) {
-                    if ($child->published() && $child->template() !== 'item') {
-                        $entry = $this->entry($child);
-                        if ($entry) {
-                            $menu[] = $entry;
-                        }
+                foreach ($pages as $child) {
+                    $entry = $this->entry($child);
+                    if ($entry) {
+                        $menu[] = $entry;
                     }
                 }
             }
+            $header = $mini->header();
 
-            return ['name' => $this->name(), 'home' => $mini, 'menu' => $menu, 'topics' => [], 'mini' => true];
+            return [
+                'name' => $this->name(), 'home' => $mini, 'menu' => $menu, 'topics' => $this->topics($mini), 'mini' => true,
+                'footer' => (string)($header->footer ?? ''), 'search' => $this->searchPage() !== null
+            ];
         }
 
         $home = $this->home();
@@ -343,7 +425,10 @@ class Tessella extends Theme
             }
         }
 
-        return ['name' => $this->name(), 'home' => $home, 'menu' => $menu, 'topics' => $this->topics(), 'mini' => false];
+        return [
+            'name' => $this->name(), 'home' => $home, 'menu' => $menu, 'topics' => $this->topics(), 'mini' => false,
+            'footer' => (string)$this->config->get('theme.footer', ''), 'search' => true
+        ];
     }
 
     private function entry(PageInterface $page)
@@ -375,15 +460,18 @@ class Tessella extends Theme
                 break;
             }
         }
-        $list = $list ?: $this->home();
+        $list = $list ?: ($post ? $this->miniSite($post) : null) ?: $this->home();
 
         return rtrim($list ? $list->url() : '', '/') . '/' . $kind . $this->config->get('system.param_sep', ':') . rawurlencode($topic);
     }
 
-    private function topics(): array
+    private function topics(?PageInterface $mini = null): array
     {
         $topics = [];
-        foreach ($this->all('item', false) as $post) {
+        foreach ($mini ? $this->inside($mini) : $this->all('item', false) as $post) {
+            if (!$mini && $this->miniSite($post)) {
+                continue;
+            }
             foreach ((array)($post->taxonomy()['category'] ?? []) as $topic) {
                 if (!isset($topics[$topic])) {
                     $topics[$topic] = $this->topicUrl((string)$topic, $post);
@@ -393,6 +481,39 @@ class Tessella extends Theme
         uksort($topics, 'strnatcasecmp');
 
         return $topics;
+    }
+
+    /** The page with the search results of a mini site */
+    private function searchPage(): ?PageInterface
+    {
+        $mini = $this->miniSite();
+        foreach ($mini ? $mini->children() : [] as $page) {
+            if ($page->template() === 'simplesearch_results' && $page->published()) {
+                return $page;
+            }
+        }
+
+        return null;
+    }
+
+    public function searchUrl(): string
+    {
+        $page = $this->searchPage();
+
+        return $page ? $page->url() : rtrim((string)$this->grav['base_url'], '/') . '/' . trim((string)$this->config->get('plugins.simplesearch.route', '/search'), '/');
+    }
+
+    /** A search stays in the site it was started in */
+    public function onSimpleSearchCollection($event)
+    {
+        $mini = $this->miniSite();
+        $found = $event['collection'];
+        foreach (iterator_to_array($found) as $page) {
+            $site = $this->miniSite($page);
+            if (($site ? $site->path() : '') !== ($mini ? $mini->path() : '') || $page->template() === 'simplesearch_results') {
+                $found->remove($page);
+            }
+        }
     }
 
     // ---- Posts ---------------------------------------------------------------------------------------------------
@@ -408,24 +529,71 @@ class Tessella extends Theme
         ], ['pagination' => false, 'event' => false]);
     }
 
+    /** All posts below a page, the newest first */
+    private function inside(PageInterface $page): array
+    {
+        $posts = [];
+        foreach ($page->children()->published() as $child) {
+            if ($child->template() === 'item') {
+                if ($child->routable()) {
+                    $posts[] = $child;
+                }
+            } elseif (!$child->isModule()) {
+                $posts = array_merge($posts, $this->inside($child));
+            }
+        }
+        usort($posts, static function ($a, $b) {
+            return $b->date() <=> $a->date();
+        });
+
+        return $posts;
+    }
+
+    /** The pages of the module "posts": from a blog, a topic, or the site it stands in */
+    public function wall(PageInterface $module): array
+    {
+        $header = $module->header();
+        $from = (string)($header->from ?? '');
+        $page = $from !== '' ? $this->grav['pages']->find($from) : ($this->miniSite($module) ?: $this->grav['pages']->root());
+        if (!$page) {
+            return [];
+        }
+        $posts = $page->template() === 'blog' ? $this->posts($page, true)['posts'] : $this->inside($page);
+        $topic = (string)($header->topic ?? '');
+        if ($topic !== '') {
+            $posts = array_filter($posts, static function ($post) use ($topic) {
+                return in_array($topic, (array)($post->taxonomy()['category'] ?? []), true);
+            });
+        }
+        $posts = array_values($posts);
+
+        return array_slice(empty($header->reverse) ? $posts : array_reverse($posts), max(0, (int)($header->skip ?? 0)), (int)($header->limit ?? 0) ?: self::POSTS);
+    }
+
     /** The posts of a blog, or all posts on the first page */
-    public function posts(PageInterface $page): array
+    public function posts(PageInterface $page, bool $all = false): array
     {
         $limit = self::POSTS;
         if ($page->template() === 'blog') {
             $params = (array)($page->header()->content ?? []);
-            $limit = (int)($params['limit'] ?? $limit) ?: 1000;
+            $limit = $all ? 1000 : ((int)($params['limit'] ?? $limit) ?: 1000);
             $params = ['items' => $params['items'] ?? '@self.children', 'limit' => 0, 'pagination' => false] + $params
-                + ['order' => ['by' => 'date', 'dir' => 'desc'], 'url_taxonomy_filters' => true];
+                + ['order' => ['by' => 'date', 'dir' => 'desc']];
+            $params['url_taxonomy_filters'] = !$all;
             $found = $this->grav['pages']->getCollection($params, ['self' => $page, 'pagination' => false, 'event' => false]);
         } else {
             $found = $this->all('item');
         }
 
+        // The posts of a mini site stay in it
+        $site = $this->miniSite($page);
         $posts = [];
         foreach ($found as $post) {
             if ($post->routable() && $post->path() !== $page->path()) {
-                $posts[] = $post;
+                $mini = $this->miniSite($post);
+                if (($mini ? $mini->path() : '') === ($site ? $site->path() : '')) {
+                    $posts[] = $post;
+                }
             }
         }
 
@@ -460,6 +628,19 @@ class Tessella extends Theme
     {
         $below = [];
         if ($page->template() === 'item') {
+            // Where the posts have an order of their own, the next ones follow
+            $blog = $page->parent();
+            $order = $blog ? ($blog->header()->content['order']['by'] ?? 'date') : 'date';
+            if ($order !== 'date') {
+                $posts = $this->posts($blog, true)['posts'];
+                $paths = array_map(static function ($post) {
+                    return $post->path();
+                }, $posts);
+                $place = (int)array_search($page->path(), $paths, true);
+                $next = array_merge(array_slice($posts, $place + 1), array_slice($posts, 0, $place));
+
+                return array_slice($next, 0, 4);
+            }
             $siblings = $page->parent() ? $page->parent()->children()->published()->routable()->ofType('item')->order('date', 'desc') : [];
             foreach ($siblings as $post) {
                 if ($post->path() !== $page->path() && count($below) < 4) {
@@ -485,6 +666,10 @@ class Tessella extends Theme
     /** One of five colours for each page. Pages that follow each other never have the same one. */
     public function tone(PageInterface $page): int
     {
+        $own = $page->header()->tone ?? null;
+        if (is_numeric($own)) {
+            return min(4, max(0, (int)$own));
+        }
         $parent = $page->parent();
         if (!$parent) {
             return 1;
@@ -529,9 +714,19 @@ class Tessella extends Theme
         return sprintf($this->t('MINUTES'), max(1, (int)round($words / 220 + $signs / 450)));
     }
 
-    /** The first words of a page */
+    /** What stands below the title of a post instead of topic and date */
+    public function line(PageInterface $page): string
+    {
+        return $this->e($page->header()->line ?? '');
+    }
+
+    /** The first words of a page, or its own field "excerpt" */
     public function excerpt(PageInterface $page, int $length = 170): string
     {
+        $own = trim((string)($page->header()->excerpt ?? ''));
+        if ($own !== '') {
+            return $own;
+        }
         $html = preg_replace('~<(h[1-6]|pre|table|figcaption|style|script)\b.*?</\1>~is', ' ', (string)$page->content());
         $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('</p>', ' ', $html)), ENT_QUOTES, 'UTF-8')));
         if (mb_strlen($text) <= $length) {
@@ -572,29 +767,124 @@ class Tessella extends Theme
     }
 
     /** A photo in two sizes. The same files serve lists, tops and albums. */
-    public function picture($image, string $sizes = '100vw', bool $first = false, $alt = null): string
+    public function picture($image, string $sizes = '100vw', bool $first = false, $alt = null, array $boxes = [800, 1800]): string
     {
-        $files = $this->files($image);
-        $set = [];
-        foreach ($files as $file) {
-            $set[] = $file['url'] . ' ' . $file['width'] . 'w';
-        }
+        $files = $this->files($image, $boxes);
         $file = end($files);
 
         return '<img src="' . $this->e($file['url']) . '"'
-            . (count($set) > 1 ? ' srcset="' . $this->e(implode(', ', $set)) . '" sizes="' . $this->e($sizes) . '"' : '')
+            . (count($files) > 1 ? ' srcset="' . $this->e($this->set($files)) . '" sizes="' . $this->e($sizes) . '"' : '')
             . ($file['width'] ? ' width="' . $file['width'] . '" height="' . $file['height'] . '"' : '')
-            . ' alt="' . $this->e($alt === null ? $this->caption($image) : $alt) . '"'
+            . ' alt="' . $this->e($alt === null ? $this->caption($image, ['alt', 'alt_text', 'caption', 'title']) : $alt) . '"'
             . ($first ? ' fetchpriority="high"' : ' loading="lazy"') . '>';
     }
 
-    private function files($image): array
+    private function set(array $files): string
+    {
+        return implode(', ', array_map(static function ($file) {
+            return $file['url'] . ' ' . $file['width'] . 'w';
+        }, $files));
+    }
+
+    /** A photo as large as the screen, with another one for phones */
+    public function scene($wide, $phone = null, string $class = '', bool $first = false): string
+    {
+        $source = $phone ? '<source media="(max-width: 599px)" srcset="' . $this->e($this->set($this->files($phone))) . '" sizes="100vw">' : '';
+
+        return '<picture class="scene-photo' . ($class ? ' ' . $class : '') . '">' . $source
+            . $this->picture($wide, '100vw', $first, null, [800, 1800, 2880]) . '</picture>';
+    }
+
+    /** A photo of a page by its name */
+    public function media($page, $name)
+    {
+        $page = is_string($page) ? $this->grav['pages']->find($page) : $page;
+        if (!$page instanceof PageInterface || !is_string($name) || $name === '') {
+            return null;
+        }
+
+        return $page->getMedia()->images()[$name] ?? null;
+    }
+
+    /** The page that says who took the photos: the one of type "credits" in the same site */
+    private function creditsPage(): ?PageInterface
+    {
+        if ($this->credits === null) {
+            $mini = $this->miniSite();
+            $this->credits = false;
+            foreach ($this->grav['pages']->all()->ofType('credits') as $page) {
+                $site = $this->miniSite($page);
+                if ($page->published() && ($site ? $site->path() : '') === ($mini ? $mini->path() : '')) {
+                    $this->credits = $page;
+                    break;
+                }
+            }
+        }
+
+        return $this->credits ?: null;
+    }
+
+    /** Who took a photo, and where that is said */
+    private function credit($image): array
+    {
+        $name = $image ? trim((string)$image->get('credit')) : '';
+        if ($name === '') {
+            return ['name' => '', 'url' => '', 'free' => true];
+        }
+        $page = $this->creditsPage();
+        $licence = trim((string)$image->get('licence'));
+
+        return [
+            'name' => $name . ($licence !== '' ? ', ' . $licence : ''),
+            'free' => (bool)preg_match('/public domain|cc0/i', $licence),
+            'url' => $page ? $page->url() . '#' . $this->anchor($image) : (string)$image->get('source')
+        ];
+    }
+
+    private function anchor($image): string
+    {
+        // Two crops of one photo have one entry
+        $name = trim((string)$image->get('original')) ?: pathinfo((string)$image->get('filename'), PATHINFO_FILENAME);
+
+        return trim((string)preg_replace('/[^\p{L}\p{N}]+/u', '-', mb_strtolower($name)), '-');
+    }
+
+    /** A small sign on a photo that leads to the one who took it */
+    public function sign($image): string
+    {
+        $credit = $this->credit($image);
+
+        return $credit['free'] || !$credit['url'] ? '' : '<a class="sign" href="' . $this->e($credit['url']) . '" aria-label="© ' . $this->e($credit['name']) . '">©</a>';
+    }
+
+    /** All photos of a site that somebody is named for */
+    public function credits(PageInterface $page): array
+    {
+        $mini = $this->miniSite($page);
+        $list = [];
+        foreach ($this->grav['pages']->all() as $other) {
+            $site = $this->miniSite($other);
+            if (!$other->published() || ($site ? $site->path() : '') !== ($mini ? $mini->path() : '')) {
+                continue;
+            }
+            foreach ($other->getMedia()->images() as $image) {
+                $anchor = $this->anchor($image);
+                if (!isset($list[$anchor]) && trim((string)$image->get('credit')) !== '') {
+                    $list[$anchor] = ['image' => $image, 'anchor' => $anchor];
+                }
+            }
+        }
+
+        return array_values($list);
+    }
+
+    private function files($image, array $boxes = [800, 1800]): array
     {
         $width = (int)$image->get('width');
         $height = (int)$image->get('height');
         $files = [];
         if ($image->get('type') === 'image' && $width && $height) {
-            foreach ([800, 1800] as $box) {
+            foreach ($boxes as $box) {
                 if (max($width, $height) <= $box) {
                     break;
                 }
@@ -613,16 +903,16 @@ class Tessella extends Theme
                 }
             }
         }
-        if (count($files) < 2) {
+        if (count($files) < count($boxes)) {
             $files[] = ['url' => $image->url(), 'width' => $width, 'height' => $height];
         }
 
         return $files;
     }
 
-    private function caption($image): string
+    private function caption($image, array $keys = ['caption', 'alt', 'alt_text', 'title']): string
     {
-        foreach (['caption', 'alt', 'alt_text', 'title'] as $key) {
+        foreach ($keys as $key) {
             $text = $image->get($key);
             if (is_string($text) && trim($text) !== '') {
                 return trim($text);
@@ -632,31 +922,85 @@ class Tessella extends Theme
         return '';
     }
 
+    /** The photos of an album: the ones on the page, the ones it names, or the ones of all posts below another page */
+    private function photos(PageInterface $page): array
+    {
+        $header = $page->header();
+        $photos = [];
+        $add = function ($image, $name, array $more = []) use (&$photos) {
+            $files = $this->files($image);
+            $credit = $this->credit($image);
+            $photos[] = $more + [
+                'image' => $image, 'url' => end($files)['url'], 'caption' => $this->caption($image), 'topic' => '', 'leads' => false,
+                'credit' => ($credit['free'] ? '' : '© ') . $credit['name'], 'credit_url' => $credit['url'],
+                'name' => trim(preg_replace('/[-_\s]+/', ' ', pathinfo((string)$name, PATHINFO_FILENAME)))
+            ];
+        };
+        foreach ((array)($header->photos ?? []) as $photo) {
+            $other = empty($photo['page']) ? $page : $this->grav['pages']->find((string)$photo['page']);
+            $image = $other ? ($this->media($other, $photo['image'] ?? '') ?: $this->cover($other, true)) : null;
+            if ($image) {
+                $add($image, $photo['image'] ?? '', $other === $page ? [] : ['url' => $other->url(), 'name' => $other->title(), 'leads' => true]);
+            }
+        }
+        $from = (string)($header->from ?? '');
+        $from = $from !== '' ? $this->grav['pages']->find($from) : null;
+        foreach ($from ? $this->inside($from) : [] as $post) {
+            foreach ($post->getMedia()->images() as $name => $image) {
+                $add($image, $name, ['topic' => $post->parent() ? $post->parent()->menu() : '']);
+            }
+        }
+        if (!$photos) {
+            $text = (string)$page->rawMarkdown();
+            foreach ($page->getMedia()->images() as $name => $image) {
+                if (strpos($text, (string)$name) === false) {
+                    $add($image, $name, ['topic' => (string)$image->get('topic')]);
+                }
+            }
+        }
+
+        return $photos;
+    }
+
+    /** What an album can be filtered by, in the order of the menu */
+    public function topicsOf(PageInterface $page, array $album): array
+    {
+        $topics = array_values(array_unique(array_filter(array_column($album, 'topic'))));
+        $from = $this->grav['pages']->find((string)($page->header()->from ?? ''));
+        $order = [];
+        foreach ($from && isset($page->header()->from) ? $from->children()->visible() : [] as $child) {
+            $order[] = $child->menu();
+        }
+
+        return array_values(array_unique(array_merge(array_intersect($order, $topics), $topics)));
+    }
+
     /**
      * The photos of a page as rows of tiles: one big and four small ones, of which one is a mosaic.
      * The last rows are laid so that nothing stays empty.
      */
     public function album(PageInterface $page): array
     {
-        $text = (string)$page->rawMarkdown();
-        $photos = [];
-        foreach ($page->getMedia()->images() as $name => $image) {
-            if (strpos($text, (string)$name) === false) {
-                $files = $this->files($image);
-                $photos[] = ['image' => $image, 'url' => end($files)['url'], 'caption' => $this->caption($image), 'name' => trim(preg_replace('/[-_\s]+/', ' ', pathinfo((string)$name, PATHINFO_FILENAME)))];
-            }
+        $photos = $this->photos($page);
+        $header = $page->header();
+        if (($header->layout ?? '') === 'row' || !empty($header->filter)) {
+            return array_map(static function ($photo, $i) use ($header) {
+                return $photo + ['size' => !empty($header->filter) && $i % 9 === 0 ? 'big' : 'small', 'end' => false];
+            }, $photos, array_keys($photos));
         }
 
+        $mosaic = ($header->mosaic ?? true) !== false;
+        $end = !empty($header->big_at_end);
         $tiles = [];
         $row = 0;
         while ($photos) {
             $left = count($photos);
-            $group = $left === 1 ? ['wide'] : ($left === 2 ? ['big', 'big'] : ['big', 'small', 'small', 'small']);
+            $group = $left === 1 ? ['wide'] : ($left === 2 ? ['big', 'big'] : array_merge(['big', 'small', 'small', 'small'], $mosaic || $left === 4 ? [] : ['small']));
             foreach ($group as $i => $size) {
                 $photo = array_shift($photos);
-                $tiles[] = ($photo ?: ['image' => null, 'words' => 'tile ' . count($tiles)]) + ['size' => $size, 'end' => $i === 0 && $row % 2 === 1 && $left > 2];
+                $tiles[] = ($photo ?: ['image' => null, 'words' => 'tile ' . count($tiles)]) + ['size' => $size, 'end' => $i === 0 && $row % 2 === ($end ? 0 : 1) && $left > 2];
             }
-            if ($left > 2) {
+            if ($left > 2 && count($group) < 5) {
                 array_splice($tiles, -1 - $row % 3, 0, [['image' => null, 'words' => $page->title() . $row, 'size' => 'small', 'end' => false]]);
             }
             $row++;
@@ -667,9 +1011,10 @@ class Tessella extends Theme
 
     // ---- Text ----------------------------------------------------------------------------------------------------
 
-    /** The text of a page, with a row of tiles for each line (---) and tables that can be scrolled */
-    public function text($html): string
+    /** The text of a page: photos in the right size, a row of tiles for each line (---) and tables that can be scrolled */
+    public function text($html, $page = null): string
     {
+        $html = $this->figures((string)$html, $page instanceof PageInterface ? $page : $this->grav['page'] ?? null);
         $count = 0;
         $html = preg_replace_callback('~<hr\b[^>]*>~i', function () use (&$count) {
             return '<div class="strip" role="separator">' . $this->mosaic($this->name() . ($count++ ?: ''), [
@@ -682,6 +1027,106 @@ class Tessella extends Theme
         return preg_replace('~<pre(?![^>]*\btabindex)(?=[\s>])~i', '<pre tabindex="0"', $html);
     }
 
+    /** A photo on a line of its own opens large and has its title below it. Two on one line stand side by side. */
+    private function figures(string $html, $page): string
+    {
+        $media = $page instanceof PageInterface ? $page->getMedia()->images() : [];
+        if (!$media || stripos($html, '<img') === false) {
+            return $html;
+        }
+
+        return preg_replace_callback('~<p>((?:\s|<br\s*/?>|<img\b[^>]*>)+)</p>~i', function ($match) use ($media) {
+            preg_match_all('~<img\b[^>]*>~i', $match[1], $tags);
+            $pair = count($tags[0]) > 1;
+            $figures = '';
+            $class = '';
+            foreach ($tags[0] as $tag) {
+                $get = static function (string $name) use ($tag): string {
+                    return preg_match('~\s' . $name . '="([^"]*)"~i', $tag, $found) ? html_entity_decode($found[1], ENT_QUOTES, 'UTF-8') : '';
+                };
+                $image = $media[basename(rawurldecode((string)strtok($get('src'), '?#')))] ?? null;
+                if (!$image) {
+                    return $match[0];
+                }
+                $class = $class ?: $get('class');
+                $wide = preg_match('~\b(wide|full)\b~', $class) || $pair;
+                $files = $this->files($image);
+                $credit = $this->credit($image);
+                $caption = $get('title');
+                $figures .= '<figure' . ($class && !$pair ? ' class="' . $this->e($class) . '"' : '') . '>'
+                    . '<a class="photo" href="' . $this->e(end($files)['url']) . '" data-caption="' . $this->e($caption ?: $get('alt')) . '"'
+                    . ' data-credit="' . $this->e(($credit['free'] ? '' : '© ') . $credit['name']) . '" data-credit-url="' . $this->e($credit['url']) . '">'
+                    . $this->picture($image, $wide && !$pair ? '100vw' : '(min-width: 760px) 42rem, 100vw', false, $get('alt') ?: null) . '</a>' . $this->sign($image)
+                    . ($caption !== '' ? '<figcaption>' . $this->e($caption) . '</figcaption>' : '') . '</figure>';
+            }
+
+            return $pair ? '<div class="pair ' . $this->e($class ?: 'wide') . '">' . $figures . '</div>' : $figures;
+        }, $html);
+    }
+
+    /** The longest line of a title, for words as wide as the screen */
+    public function letters($title): int
+    {
+        $lines = preg_split('~<br\s*/?>|\n~i', (string)$title);
+
+        return max(3, ...array_map(static function ($line) {
+            return mb_strlen(trim(html_entity_decode(strip_tags($line), ENT_QUOTES, 'UTF-8')));
+        }, $lines));
+    }
+
+    /** An address in a module: a page of this site, a place on this page, or anything else */
+    public function link($url): string
+    {
+        $url = trim((string)$url);
+        if ($url !== '' && $url[0] === '/') {
+            $parts = explode('#', $url, 2);
+            $page = $this->grav['pages']->find($parts[0]);
+
+            return ($page ? $page->url() : (string)Utils::url($parts[0])) . (isset($parts[1]) ? '#' . $parts[1] : '');
+        }
+
+        return $url;
+    }
+
+    /** A post opens out of its tile. The name for that may stand on a page only once. */
+    public function opens(PageInterface $page): string
+    {
+        $name = 'cover-' . substr(md5((string)$page->id()), 0, 10);
+        if (isset($this->opening[$name])) {
+            return '';
+        }
+        $this->opening[$name] = true;
+
+        return ' style="view-transition-name: ' . $name . '"';
+    }
+
+    /** The first module of a page carries its title */
+    public function first(PageInterface $module): bool
+    {
+        $page = $module->parent();
+        foreach ($page ? $page->collection() : [] as $first) {
+            return $first->path() === $module->path();
+        }
+
+        return true;
+    }
+
+    /** The style sheets in the folder of a mini site */
+    public function styles(): array
+    {
+        $mini = $this->miniSite();
+        $locator = $this->grav['locator'];
+        $pages = (string)$locator->findResource('page://', true);
+        if (!$mini || strpos($mini->path(), $pages) !== 0) {
+            return [];
+        }
+        $folder = $locator->findResource('page://', false) . substr($mini->path(), strlen($pages));
+
+        return array_map(static function ($file) use ($folder) {
+            return $folder . '/' . basename($file);
+        }, glob($mini->path() . '/*.css') ?: []);
+    }
+
     /**
      * Takes a text apart: its title, if it begins with one, what comes first, and a part for each heading
      */
@@ -689,8 +1134,10 @@ class Tessella extends Theme
     {
         $html = trim((string)$page->content());
         $parts = ['title' => '', 'subtitle' => '', 'text' => '', 'intro' => '', 'items' => []];
-        if (preg_match('~^<h1\b[^>]*>(.*?)</h1>\s*~is', $html, $match)) {
-            $parts['title'] = $match[1];
+        // A module further down begins with a smaller heading
+        $level = $page->isModule() ? '[1-3]' : '1';
+        if (preg_match('~^<h(' . $level . ')\b[^>]*>(.*?)</h\1>\s*~is', $html, $match)) {
+            $parts['title'] = $match[2];
             $html = substr($html, strlen($match[0]));
             // Grav's own class for a title in two lines
             $classes = (string)($page->header()->body_classes ?? '');

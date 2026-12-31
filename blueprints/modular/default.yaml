@@ -9,3 +9,14 @@ form:
       fields:
         tessella:
           unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.tone:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TONE
+              size: small
+              options:
+                ink: THEME_TESSELLA.TONE_INK

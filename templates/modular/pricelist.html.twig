@@ -1,0 +1,9 @@
+<div class="text pricelist">
+    {{ tessella_text(content, page) }}
+    <dl>
+        {% for item in page.header.items %}
+            <div><dt>{{ item.name }}{% if item.text %} <small>{{ item.text }}</small>{% endif %}</dt><dd>{{ item.price }}</dd></div>
+        {% endfor %}
+    </dl>
+    {% if page.header.note %}<p class="note">{{ page.header.note }}</p>{% endif %}
+</div>

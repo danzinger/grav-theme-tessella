@@ -1,0 +1,88 @@
+title: Posts
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.from:
+              type: text
+              label: THEME_TESSELLA.FROM
+              toggleable: true
+              placeholder: /blog
+            header.topic:
+              type: text
+              label: THEME_TESSELLA.TOPIC
+              toggleable: true
+            header.limit:
+              type: number
+              toggleable: true
+              label: THEME_TESSELLA.LIMIT
+              size: x-small
+              validate:
+                type: int
+                min: 0
+            header.skip:
+              type: number
+              toggleable: true
+              label: THEME_TESSELLA.SKIP
+              size: x-small
+              validate:
+                type: int
+                min: 0
+            header.reverse:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.REVERSE
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.layout:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.SHOW
+              size: medium
+              options:
+                mosaic: THEME_TESSELLA.MOSAIC
+                cards: THEME_TESSELLA.CARDS
+                list: THEME_TESSELLA.LIST
+            header.big:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.BIG
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.buttons:
+              type: list
+              label: THEME_TESSELLA.BUTTONS
+              fields:
+                .text:
+                  type: text
+                  label: THEME_TESSELLA.BUTTON_TEXT
+                .url:
+                  type: text
+                  label: Link
+            header.tone:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TONE
+              size: small
+              options:
+                ink: THEME_TESSELLA.TONE_INK

@@ -7,14 +7,17 @@
         {% set big = loop.first and not even %}
         {% set wide = layout == 'mosaic' and loop.last and (even ? loop.index is odd : loop.index is even) %}
         <article class="post tone-{{ tessella_tone(post) }}">
-            <a class="cover" href="{{ post.url }}" tabindex="-1" aria-hidden="true" style="view-transition-name: cover-{{ post.id|md5|slice(0, 10) }}">
+            <a class="cover" href="{{ post.url }}" tabindex="-1" aria-hidden="true"{{ tessella_opens(post) }}>
                 {%- if photo %}{{ tessella_picture(photo, big or wide ? '(min-width: 600px) 50vw, 100vw' : '(min-width: 1100px) 25vw, (min-width: 600px) 50vw, 100vw', big and first, '') }}
                 {%- else %}{{ tessella_mosaic(post.title, {cols: wide ? 6 : 4, rows: wide ? 3 : 4}) }}{% endif -%}
             </a>
             <div class="tile">
                 <h{{ level }}><a href="{{ post.url }}">{{ post.title }}</a></h{{ level }}>
                 {% if big or layout != 'mosaic' %}<p class="excerpt">{{ tessella_excerpt(post) }}</p>{% endif %}
-                {% if post.template == 'item' %}
+                {% set line = tessella_line(post) %}
+                {% if line %}
+                    <div class="meta"><span>{{ line }}</span></div>
+                {% elseif post.template == 'item' %}
                     <div class="meta">
                         {% set topic = post.taxonomy.category|first %}
                         {% if topic %}<a href="{{ tessella_topic_url(topic, post) }}">{{ topic }}</a>{% endif %}

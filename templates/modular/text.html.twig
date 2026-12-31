@@ -1,9 +1,11 @@
 {% set photo = tessella_cover(page) %}
+{% set tone = page.header.tone ~ '' %}
+{% set tile = tone != '' and tone != 'ink' ? ' is-tile tone-' ~ tone|e('html_attr') %}
 {% if photo %}
-    <div class="beside{{ page.header.image_align == 'left' ? ' is-left' }}">
-        <div class="text">{{ tessella_text(content) }}</div>
-        <div class="cover">{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw') }}</div>
+    <div class="beside{{ page.header.image_align == 'left' ? ' is-left' }}{{ tile }}">
+        <div class="text">{{ tessella_text(content, page) }}{% include 'partials/buttons.html.twig' with {buttons: page.header.buttons} %}</div>
+        <div class="cover">{{ tessella_picture(photo, '(min-width: 900px) 62vw, 100vw') }}{{ tessella_sign(photo) }}</div>
     </div>
 {% else %}
-    <div class="text">{{ tessella_text(content) }}</div>
+    <div class="text{{ page.header.lead ? ' is-intro' }}{{ tile }}">{{ tessella_text(content, page) }}{% include 'partials/buttons.html.twig' with {buttons: page.header.buttons} %}</div>
 {% endif %}

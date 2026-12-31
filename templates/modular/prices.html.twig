@@ -1,0 +1,15 @@
+{% if content|trim %}<div class="text is-intro">{{ tessella_text(content, page) }}</div>{% endif %}
+<div class="squares is-boxed">
+    {% for price in page.header.prices %}
+        <div class="tile tone-{{ price.highlight ? 1 : 0 }}">
+            <h3>{{ price.name }}</h3>
+            {% if price.price %}<p class="price">{{ price.price }}</p>{% endif %}
+            {% if price.lines %}
+                <ul class="check">
+                    {% for line in price.lines is iterable ? price.lines : price.lines|split("\n") %}{% if line|trim %}<li>{{ line|trim }}</li>{% endif %}{% endfor %}
+                </ul>
+            {% endif %}
+            {% if price.button %}<p class="buttons"><a class="button" href="{{ tessella_link(price.url) }}">{{ price.button }}</a></p>{% endif %}
+        </div>
+    {% endfor %}
+</div>

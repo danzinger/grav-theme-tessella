@@ -6,7 +6,7 @@
 {% set scheme_mode = chrome.mode|default('look') %}
 {% set scheme_meta = scheme_mode == 'other' ? (chrome.scheme == 'light' ? 'dark' : 'light') : (scheme_mode == 'auto' ? (chrome.scheme == 'light' ? 'light dark' : 'dark light') : chrome.scheme) %}
 <!DOCTYPE html>
-<html lang="{{ lang.code }}" dir="{{ lang.dir }}" data-hero="{{ hero_style|e('html_attr') }}" data-header="{{ header_style|e('html_attr') }}">
+<html lang="{{ lang.code }}" dir="{{ lang.dir }}" data-hero="{{ hero_style|e('html_attr') }}" data-header="{{ header_style|e('html_attr') }}" data-mode="{{ scheme_mode }}">
 <head>
 {% block head %}
     <meta charset="utf-8">
@@ -27,6 +27,7 @@
     {% do assets.addCss('theme://css/fonts.css', 101) %}
     {% do assets.addCss('theme://css/tessella.css', 100) %}
     {% do assets.addInlineCss(tessella_head_css(), 99) %}
+    {% for file in tessella_styles() %}{% do assets.addCss(file, 90) %}{% endfor %}
 {% endblock %}
 {% block javascripts %}
     {% do assets.addJs('theme://js/tessella.js', {loading: 'defer'}) %}
@@ -54,6 +55,7 @@
 {% block footer %}
     {% include 'partials/footer.html.twig' %}
 {% endblock %}
+{% include 'partials/viewer.html.twig' %}
 {% block bottom %}
     {{ assets.js('bottom')|raw }}
 {% endblock %}

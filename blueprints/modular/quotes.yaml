@@ -1,0 +1,36 @@
+title: Quotes
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.quotes:
+              type: list
+              label: THEME_TESSELLA.QUOTES
+              fields:
+                .text:
+                  type: textarea
+                  label: PLUGIN_ADMIN.CONTENT
+                .name:
+                  type: text
+                  label: THEME_TESSELLA.NAME
+                .tone:
+                  type: select
+                  label: THEME_TESSELLA.TONE
+                  size: small
+                  options:
+                    '': THEME_TESSELLA.TONE_AUTO
+                    0: THEME_TESSELLA.TONE_LIGHT
+                    1: '1'
+                    2: '2'
+                    3: '3'
+                    4: '4'

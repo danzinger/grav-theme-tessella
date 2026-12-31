@@ -9,3 +9,58 @@ form:
       fields:
         tessella:
           unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.hero_image:
+              type: filepicker
+              label: THEME_TESSELLA.PHOTO
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+                - .avif
+            header.image_align:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.IMAGE_ALIGN
+              size: medium
+              options:
+                right: THEME_TESSELLA.RIGHT
+                left: THEME_TESSELLA.LEFT
+            header.tone:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TONE
+              size: small
+              options:
+                0: THEME_TESSELLA.TONE_LIGHT
+                1: '1'
+                2: '2'
+                3: '3'
+                4: '4'
+                ink: THEME_TESSELLA.TONE_INK
+            header.lead:
+              type: toggle
+              toggleable: true
+              label: THEME_TESSELLA.LEAD
+              highlight: 1
+              default: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.buttons:
+              type: list
+              label: THEME_TESSELLA.BUTTONS
+              fields:
+                .text:
+                  type: text
+                  label: THEME_TESSELLA.BUTTON_TEXT
+                .url:
+                  type: text
+                  label: Link

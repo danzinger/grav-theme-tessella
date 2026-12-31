@@ -1,2 +1,16 @@
 {% set parts = tessella_parts(page) %}
-{% include 'partials/top.html.twig' with {title: parts.title ?: page.title|e, text: parts.subtitle ~ parts.text, low: false} %}
+{% set tag = tessella_first(page) ? 'h1' : 'h2' %}
+{% set photo = tessella_cover(page) %}
+{% set title = parts.title ?: page.title|e %}
+{% if page.header.image_shape and photo %}
+    <div class="opening">
+        <div class="opening-text">
+            <{{ tag }}>{{ title|raw }}</{{ tag }}>
+            <div class="lead">{{ (parts.subtitle ~ parts.text)|raw }}</div>
+            {% include 'partials/buttons.html.twig' with {buttons: page.header.buttons} %}
+        </div>
+        <div class="cover is-{{ page.header.image_shape|e('html_attr') }}">{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw', true) }}{{ tessella_sign(photo) }}</div>
+    </div>
+{% else %}
+    {% include 'partials/top.html.twig' with {title: title, text: parts.subtitle ~ parts.text, low: page.header.low, tag: tag, buttons: page.header.buttons} %}
+{% endif %}

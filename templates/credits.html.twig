@@ -1,0 +1,21 @@
+{# Who took the photos of this site. The page writes itself from the .meta.yaml files next to the photos. #}
+{% extends 'partials/base.html.twig' %}
+
+{% block body %}
+    {% set parts = tessella_parts(page) %}
+    {% include 'partials/top.html.twig' with {title: parts.title ?: page.title|e, low: true} %}
+    {% if parts.text|trim %}<div class="text is-intro">{{ tessella_text(parts.text) }}</div>{% endif %}
+    <ul class="credit-list">
+        {% for entry in tessella_credits(page) %}
+            {% set image = entry.image %}
+            {% set title = image.get('original') ?: entry.anchor %}
+            <li id="{{ entry.anchor }}">
+                <img src="{{ image.cropZoom(192, 192).quality(80).url }}" alt="" width="96" height="96" loading="lazy">
+                <p>
+                    {% if image.get('source') %}<a href="{{ image.get('source')|e('html_attr') }}">{{ title }}</a>{% else %}{{ title }}{% endif %}<br>
+                    {{ image.get('credit') }}{% if image.get('licence') %}, {% if image.get('licence_url') %}<a href="{{ image.get('licence_url')|e('html_attr') }}" rel="license">{{ image.get('licence') }}</a>{% else %}{{ image.get('licence') }}{% endif %}{% endif %}{% if image.get('changes') %}. {{ image.get('changes') }}{% endif %}
+                </p>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

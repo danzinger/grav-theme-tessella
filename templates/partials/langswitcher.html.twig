@@ -1,0 +1,23 @@
+{# The languages this page exists in: next to each other, or from the fourth on as a list to open #}
+{# Names that Grav does not know, or writes in another way #}
+{% set names = {ar: 'العربية', bo: 'བོད་ཡིག', id: 'Bahasa Indonesia', sw: 'Kiswahili', ug: 'ئۇيغۇرچە', zh: '中文'} %}
+{% set shown = [] %}
+{% for language in langswitcher.languages %}
+    {% if langswitcher.translated_pages is not defined or langswitcher.translated_pages[language] %}{% set shown = shown|merge([language]) %}{% endif %}
+{% endfor %}
+{% if shown|length > 1 %}
+    {% set links %}
+        {% for language in shown %}
+            {% set address = langswitcher.switcher_routes[language] ?? langswitcher.translated_routes[language] ?? (base_url_simple ~ grav.language.getLanguageURLPrefix(language) ~ langswitcher.page_route) %}
+            <li><a href="{{ address ~ page.urlExtension }}" lang="{{ language }}" hreflang="{{ language }}"{% if language == langswitcher.current %} class="active" aria-current="true"{% endif %}>{{ names[language] ?? native_name(language)|capitalize }}</a></li>
+        {% endfor %}
+    {% endset %}
+    {% if shown|length > 3 %}
+        <details class="languages">
+            <summary aria-label="{{ names[langswitcher.current] ?? native_name(langswitcher.current)|capitalize }}">{{ langswitcher.current }}</summary>
+            <ul>{{ links|raw }}</ul>
+        </details>
+    {% else %}
+        <ul class="langswitcher">{{ links|raw }}</ul>
+    {% endif %}
+{% endif %}

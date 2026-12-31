@@ -1,0 +1,32 @@
+title: Questions
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.questions:
+              type: list
+              label: THEME_TESSELLA.QUESTIONS
+              fields:
+                .question:
+                  type: text
+                  label: THEME_TESSELLA.QUESTION
+                .answer:
+                  type: textarea
+                  label: THEME_TESSELLA.ANSWER
+            header.tone:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TONE
+              size: small
+              options:
+                ink: THEME_TESSELLA.TONE_INK

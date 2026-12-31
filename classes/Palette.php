@@ -67,7 +67,7 @@ class Palette
     }
 
     /** The first of the colours that is readable on a background */
-    private static function ink(string $background, array $inks): string
+    public static function ink(string $background, array $inks): string
     {
         foreach (array_merge($inks, ['#ffffff', '#000000']) as $ink) {
             if (self::contrast($background, $ink) >= 4.5) {

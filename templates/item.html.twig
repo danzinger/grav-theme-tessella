@@ -5,19 +5,23 @@
     {% set photo = tessella_cover(page) %}
     <article>
         <header class="top tone-{{ tessella_tone(page) }}">
-            <div class="cover" style="view-transition-name: cover-{{ page.id|md5|slice(0, 10) }}">
-                {%- if photo %}{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw', true) }}{% else %}{{ tessella_mosaic(page.title) }}{% endif -%}
+            <div class="cover"{{ tessella_opens(page) }}>
+                {%- if photo %}{{ tessella_picture(photo, '(min-width: 900px) 50vw, 100vw', true) }}{{ tessella_sign(photo) }}{% else %}{{ tessella_mosaic(page.title) }}{% endif -%}
             </div>
             <div class="tile">
                 <h1>{{ parts.title ? parts.title|raw : page.title }}</h1>
+                {% set line = tessella_line(page) %}
                 <div class="meta">
+                    {% if line %}<span>{{ line }}</span>{% else %}
                     {% for topic in page.taxonomy.category %}<a href="{{ tessella_topic_url(topic, page) }}">{{ topic }}</a>{% endfor %}
                     <span>{{ tessella_minutes(page) }}</span>
                     <time datetime="{{ page.date|date('Y-m-d') }}">{{ tessella_date(page) }}</time>
+                    {% endif %}
                 </div>
             </div>
         </header>
         <div class="text is-post">{% block content %}{{ tessella_text(parts.text) }}{% endblock %}</div>
+        {% if page.header.features %}{% include 'partials/squares.html.twig' %}{% endif %}
         {% if page.taxonomy.tag %}
             <p class="text tags">{% for tag in page.taxonomy.tag %}<a href="{{ tessella_topic_url(tag, page, 'tag') }}">{{ tag }}</a> {% endfor %}</p>
         {% endif %}

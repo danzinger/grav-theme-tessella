@@ -2,6 +2,7 @@
 
 {% block body %}
     {% for module in page.collection() %}
-        <div class="module" id="{{ module.menu|hyphenize }}">{{ module.content|raw }}</div>
+        {% set colors = tessella_colors(module) %}
+        <div class="module{{ module.header.tone == 'ink' ? ' is-ink' }}{{ module.header.classes ? ' ' ~ module.header.classes|e('html_attr')|replace({'&#x20;': ' '}) }}" id="{{ (module.header.anchor ?: module.menu)|hyphenize }}"{% if colors %} style="{{ colors }}"{% endif %}>{{ module.content|raw }}</div>
     {% endfor %}
 {% endblock %}

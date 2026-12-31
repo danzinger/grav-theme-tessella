@@ -26,3 +26,45 @@ form:
         miami: Miami
         reykjavik: Reykjavik
         zurich: Zurich
+    header.scheme:
+      type: select
+      toggleable: true
+      label: THEME_TESSELLA.SCHEME
+      size: medium
+      options:
+        look: THEME_TESSELLA.SCHEME_LOOK
+        other: THEME_TESSELLA.SCHEME_OTHER
+        auto: THEME_TESSELLA.SCHEME_AUTO
+    header.tone:
+      type: select
+      toggleable: true
+      label: THEME_TESSELLA.TONE
+      size: small
+      options:
+        0: THEME_TESSELLA.TONE_LIGHT
+        1: '1'
+        2: '2'
+        3: '3'
+        4: '4'
+    header.line:
+      type: text
+      label: THEME_TESSELLA.LINE
+      toggleable: true
+      help: THEME_TESSELLA.LINE_HELP
+    header.mini_site:
+      type: toggle
+      toggleable: true
+      label: THEME_TESSELLA.MINI_SITE
+      help: THEME_TESSELLA.MINI_SITE_HELP
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.YES
+        0: PLUGIN_ADMIN.NO
+      validate:
+        type: bool
+    header.footer:
+      type: textarea
+      label: THEME_TESSELLA.FOOTER_TEXT
+      toggleable: true
+      help: THEME_TESSELLA.FOOTER_HELP

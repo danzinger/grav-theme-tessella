@@ -1,0 +1,51 @@
+title: Prices
+extends@:
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        tessella:
+          unset@: true
+        module:
+          type: tab
+          title: Tessella
+          fields:
+            header.prices:
+              type: list
+              label: THEME_TESSELLA.PRICES
+              fields:
+                .name:
+                  type: text
+                  label: PLUGIN_ADMIN.TITLE
+                .price:
+                  type: text
+                  label: THEME_TESSELLA.PRICE
+                .lines:
+                  type: textarea
+                  label: THEME_TESSELLA.LINES
+                .button:
+                  type: text
+                  label: THEME_TESSELLA.BUTTON_TEXT
+                .url:
+                  type: text
+                  label: Link
+                .highlight:
+                  type: toggle
+                  label: THEME_TESSELLA.HIGHLIGHT
+                  highlight: 1
+                  default: 0
+                  options:
+                    1: PLUGIN_ADMIN.YES
+                    0: PLUGIN_ADMIN.NO
+                  validate:
+                    type: bool
+            header.tone:
+              type: select
+              toggleable: true
+              label: THEME_TESSELLA.TONE
+              size: small
+              options:
+                ink: THEME_TESSELLA.TONE_INK
